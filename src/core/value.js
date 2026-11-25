@@ -4,6 +4,10 @@
 // Object.prototype. A value is never changed once another part of the program can see it: build a new one.
 // Object keys keep JS's own order: jq keeps insertion order, which differs only for integer-like keys ("0", "17"),
 // and the hidden cases never let that order show.
+// Wave 4 (DESIGN.md "Wave 4: conformance"): once leaf L81 turns literals on, a number may also be a LiteralNumber
+// (core/literal.js). Code of waves 1 to 3 never meets one, as core/eval.js keeps them away; until then none exists.
+
+import { LiteralNumber, identityOf, importNumber, noteContainer } from './literal.js';
 
 /** jq's name of `value`'s type, as `type` answers and as every error message spells it. */
 export function typeOf(value) {
@@ -16,13 +20,14 @@ export function typeOf(value) {
     case 'string':
       return 'string';
     default:
+      if (value instanceof LiteralNumber) return 'number';
       return Array.isArray(value) ? 'array' : 'object';
   }
 }
 
 /** Whether `value` is a jq object. */
 export function isObject(value) {
-  return value !== null && typeof value === 'object' && !Array.isArray(value);
+  return value !== null && typeof value === 'object' && !Array.isArray(value) && !(value instanceof LiteralNumber);
 }
 
 /** jq's truth: everything but false and null. */
@@ -54,16 +59,19 @@ export function wellFormed(text) {
 
 /**
  * The jq value of a JSON value from outside (jq()'s input): objects copied onto null prototypes, strings made
- * well-formed. Anything that is not JSON is a TypeError, an internal error and never a jq one.
+ * well-formed. Anything that is not JSON is a TypeError, an internal error and never a jq one. Once literals are on
+ * (wave 4), each number is the importer's literal and each container holding one is marked (core/literal.js); until
+ * then importNumber and noteContainer give back what they are handed.
  */
 export function fromJS(x) {
-  if (x === null || typeof x === 'boolean' || typeof x === 'number') return x;
+  if (x === null || typeof x === 'boolean') return x;
+  if (typeof x === 'number') return importNumber(x);
   if (typeof x === 'string') return wellFormed(x);
-  if (Array.isArray(x)) return Array.from(x, fromJS);
+  if (Array.isArray(x)) return noteContainer(Array.from(x, fromJS));
   if (typeof x === 'object') {
     const out = newObject();
     for (const key of Object.keys(x)) out[wellFormed(key)] = fromJS(x[key]);
-    return out;
+    return noteContainer(out);
   }
   throw new TypeError(`spec-jq: not a JSON value: a ${typeof x}`);
 }
@@ -71,8 +79,9 @@ export function fromJS(x) {
 /**
  * Whether `a` and `b` are the same value in jq's path-tracking sense (jv_identical): the same array or object, the
  * same double bit for bit, the same constant. Strings compare by content here; jq compares them by reference, and the
- * hidden cases never let that difference show.
+ * hidden cases never let that difference show. A literal is the same as its double, and a plain copy of a container
+ * (core/literal.js plain) the same as the container it was made from: both only once literals are on.
  */
 export function identical(a, b) {
-  return Object.is(a, b);
+  return Object.is(identityOf(a), identityOf(b));
 }

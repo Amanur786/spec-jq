@@ -11,27 +11,72 @@
 //
 // and the one node kind every operator shares, Binary ({op, left, right}): the right side's outputs outermost, the
 // left side's innermost, so [(1,2) + (10,20)] is [11,12,21,22], each pair handed to the operator's function.
+//
+// The guard of wave 4 (DESIGN.md "Wave 4: conformance"), inert until leaf L81 turns literals on (core/literal.js):
+// from then, evaluate hands a node's evaluator plain input unless its kind is an input carrier, and yields plain
+// outputs, except for a Carry node ({kind: 'Carry', body}, made by carried(node)), whose outputs come back as they are;
+// evaluatePaths sees and yields plain values only. So a literal reaches the code of waves 1 to 3 only where a wave-4
+// leaf named an input carrier or wrapped a child in Carry, and jq()'s outputs are always plain.
 
-import { defineNode, nodeOf, operatorOf, pathsOf } from './registry.js';
+import { defineNode, definePaths, nodeOf, operatorOf, pathsOf } from './registry.js';
+import { carriesInput, carrying, plain } from './literal.js';
 import { identical } from './value.js';
+
+function evaluatorOf(kind) {
+  const run = nodeOf(kind);
+  if (run === undefined) throw new Error(`spec-jq: no evaluator for ${kind}`);
+  return run;
+}
+
+// The outputs of `node` as its evaluator yields them, its input plain unless its kind is an input carrier.
+function evaluateCarried(node, input, env) {
+  if (node.kind === 'Carry') return evaluateCarried(node.body, input, env);
+  return evaluatorOf(node.kind)(node, carriesInput(node.kind) ? input : plain(input), env);
+}
+
+function* plainOutputs(outputs) {
+  for (const value of outputs) yield plain(value);
+}
 
 /** The outputs of `node` on `input` in `env`. */
 export function evaluate(node, input, env) {
-  const run = nodeOf(node.kind);
-  if (run === undefined) throw new Error(`spec-jq: no evaluator for ${node.kind}`);
-  return run(node, input, env);
+  if (!carrying()) return evaluatorOf(node.kind)(node, input, env);
+  if (node.kind === 'Carry') return evaluateCarried(node.body, input, env);
+  return plainOutputs(evaluateCarried(node, input, env));
+}
+
+const carriedNodes = new WeakMap();
+
+/** The Carry node of `node` (the same one each time): evaluate yields its outputs as they are, literals included. */
+export function carried(node) {
+  let out = carriedNodes.get(node);
+  if (out === undefined) {
+    out = { kind: 'Carry', body: node };
+    carriedNodes.set(node, out);
+  }
+  return out;
+}
+
+function plainPair(pv) {
+  const value = plain(pv.value);
+  return value === pv.value ? pv : { path: pv.path, value };
+}
+
+function* identityRule(node, pv, env) {
+  for (const value of evaluate(node, pv.value, env)) {
+    yield { path: identical(value, pv.value) ? pv.path : null, value };
+  }
 }
 
 /** The outputs of `node` in path mode on `pv`, {path, value}. */
 export function* evaluatePaths(node, pv, env) {
   const run = pathsOf(node.kind);
-  if (run !== undefined) {
-    yield* run(node, pv, env);
+  if (!carrying()) {
+    yield* run === undefined ? identityRule(node, pv, env) : run(node, pv, env);
     return;
   }
-  for (const value of evaluate(node, pv.value, env)) {
-    yield { path: identical(value, pv.value) ? pv.path : null, value };
-  }
+  const outputs = run === undefined ? identityRule(node, plainPair(pv), env) : run(node, plainPair(pv), env);
+  for (const out of outputs) yield plainPair(out);
 }
 
 /** Every tuple of the outputs of the nodes `args` on `input`, the first argument varying fastest. */
@@ -55,3 +100,5 @@ function* evaluateBinary(node, input, env) {
 }
 
 defineNode('Binary', evaluateBinary);
+defineNode('Carry', (node, input, env) => evaluateCarried(node.body, input, env));
+definePaths('Carry', (node, pv, env) => evaluatePaths(node.body, pv, env));

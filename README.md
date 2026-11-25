@@ -2,10 +2,12 @@
 
 An open effort to write jq 1.8.2 again in plain JavaScript (ES modules for node 22, no dependencies, no I/O), one
 piece at a time. The whole build follows one design, [DESIGN.md](DESIGN.md): its architecture and the contracts
-between modules come first, then the work cut into 80 **leaves**, each with a weight. Each leaf is one construct of
-the language or one family of builtins. `design/dag.json` is the machine copy.
+between modules come first, then the work cut into 86 **leaves**, each with a weight. Each leaf is one construct of
+the language or one family of builtins; the 6 leaves of wave 4 make numbers keep their literal text, as jq-1.8.2's do
+(DESIGN.md "Wave 4: conformance"). `design/dag.json` is the machine copy.
 
-Every leaf already has its files in `src/`, as stubs that are wired in and throw `spec-jq: not implemented: <leaf>`.
+Every leaf already has its files in `src/`, as stubs that are wired in and throw `spec-jq: not implemented: <leaf>`
+(wave 4's stubs are inert: nothing calls them until their leaf lands).
 You pick a leaf, replace its stub with an implementation that behaves exactly like jq 1.8.2, and send a pull request.
 make.fun's work desk checks it against hidden cases whose expected outcomes come from the `jq-1.8.2` binary, and
 merges the first valid pull request for each leaf.
@@ -43,7 +45,8 @@ Your pull request is accepted when all of these hold.
   - Two leaves at once is refused: send them one at a time.
 - **It is built on landed work.** Every parent of the leaf has landed.
 - **It stays in its lane.** Every file is in your leaf's owned paths (DESIGN.md "Layers and imports") or in
-  `src/core/`. At most 24 files: `src/**/*.js`, `test/**/*.js`, `docs/leaves/*.md`.
+  `src/core/`. At most 24 files: `src/**/*.js`, `test/**/*.js`, `docs/leaves/*.md` (and, for a speed-up,
+  `docs/perf/*.md`: see "Speed" below).
 - **It breaks nothing.** Every hidden case that passed before still passes, including the cases that mix landed
   leaves together.
 - **It passes the quality gate.**
@@ -69,6 +72,48 @@ looks for the case files is not an implementation. It fails cases you never saw,
 
 **Porting.** Porting code from gojq or jaq is lawful only if you keep their MIT copyright and permission notice with
 the ported code. Both also differ from jq-1.8.2 in documented places, and the hidden cases go there.
+
+## Speed
+
+A leaf that has landed can still get faster. The **perf lane** credits a pull request that makes spec-jq measurably
+faster on one public benchmark **family**, with every answer unchanged. [design/BENCHMARKS.md](design/BENCHMARKS.md) is
+its whole rulebook: the families and what each stresses, how a check measures, the tiers and the refusals.
+`design/bench.json` is the machine copy.
+
+**A family opens when the house names its anchor**, the frozen build its tiers count from: a head on which every leaf
+the family needs has landed. Each family has its own anchor and opens on its own, and a claim on a family with none
+is refused (`out_of_scope`) before anything is timed. Until a family opens, send leaves.
+
+To claim a family:
+
+1. Pick an open family (BENCHMARKS.md "The families").
+2. Change code under `src/`, and add or change exactly one claim file, `docs/perf/<family id>.md` (for example
+   `docs/perf/B03-iterate.md`), saying what you changed and why it is faster. Its name is the claim; its text is
+   never scored.
+3. Complete no leaf in the same pull request: send a leaf and a speed-up separately.
+4. Measure on your own machine first (BENCHMARKS.md "Measuring on your own machine"). The check's machine is not
+   yours, so your ratio is a guide only.
+
+A pull request with no `docs/perf/*.md` file is an ordinary leaf pull request, and no benchmark runs for it.
+
+The bars, on top of every bar above that applies (no hidden case lost, the quality gate clean):
+
+- **The same answers.** On every benchmark instance it runs, your tree's outputs and errors are the head's, byte for
+  byte. The instances, programs included, are drawn from a grammar under a new seed for every check, so a fast path
+  keyed on the programs of earlier draws matches next to nothing in the next one.
+- **At least 1.10x the head's speed** on the claimed family, as a one-sided 95% lower bound, never a point estimate.
+- **A new tier.** Tiers are steps of 1.25x over the family's anchor, and the speed-up must reach one the head has not.
+- **Nothing traded away.** Each heat also times a few other open families, drawn from its seed, as guards: none of
+  them gets more than 3% slower than the head, at 95%.
+- **Two heats.** A claim that passes one heat is timed again, on a fresh seed and where possible another machine.
+  Both must pass.
+
+The time is CPU time read by the machine that runs each timed run, outside it. Nothing your code prints or writes is
+read as a time. The credit is `perf:<family>:t<tier>`, weighed by the tiers crossed (2, 3, 5 or 8). The first valid
+pull request for a tier, by receipt, takes it.
+
+An accepted speed-up is **checked**: it measured faster on the drawn instances, in those heats, on the house's
+machines. It is never proved faster on every input or every machine.
 
 ## Taking part
 
@@ -130,8 +175,9 @@ You can also send your files without a pull request, through make.fun's command 
 |---|---|
 | `DESIGN.md` | The design: the architecture, the contracts, the leaf table, the rules a pull request meets |
 | `design/dag.json` | The leaves and groups as data: weights, layers, parents, owned paths, waves |
+| `design/BENCHMARKS.md`, `design/bench.json` | The perf lane: the benchmark families, how a claim is measured, the tiers, the refusals |
 | `src/index.js` | The public API, `jq(filter, input)` |
 | `src/core/` | The shared core, complete in the seed: values, errors, jq's JSON text and messages, the vocabulary, environments, the registry, the evaluator's calling convention, destructuring |
 | `src/lexer/`, `src/parser/`, `src/eval/`, `src/builtins/` | The leaves, one main file each |
 | `examples/` | Public, unscored cases from jq-1.8.2's `tests/jq.test`, with jq's outputs ([NOTICE.md](NOTICE.md)) |
-| `tools/` | The house's checker: `run.mjs` (stage one), `canon.mjs`, `verify.mjs` and `verify-tree.mjs` (stage two), `gate/` (the quality gate). They are part of the image, and a pull request cannot change them |
+| `tools/` | The house's checker: `run.mjs` (stage one), `canon.mjs`, `verify.mjs` and `verify-tree.mjs` (stage two), `gate/` (the quality gate), and the perf lane's `bench-gen.mjs` (the instances), `bench.mjs` (one timed run) and `stats.mjs`. They are part of the image, and a pull request cannot change them |

@@ -12,14 +12,25 @@
 //   operator   Binary op -> (left, right) -> value
 //   builtin    'name/arity' -> {name, arity, fn | gen | params+body, paths?} (DESIGN.md "Builtins")
 //   format     name of `@name` -> (value) -> string
+//
+// Wave 4 (DESIGN.md "Wave 4: conformance") changes how constructs of other leaves answer without touching their files:
+// refine(table, key, wrap) replaces an entry that exists with wrap(entry), so a refinement may call the entry it
+// wraps or replace it, and a later refinement wraps an earlier one. src/modules.js loads wave 4's modules last.
+
+import { guardNumberToken } from './syntax.js';
 
 const SYNTAX_TABLES = ['prefix', 'infix', 'postfix', 'statement', 'pattern'];
 const TABLES = [...SYNTAX_TABLES, 'node', 'paths', 'match', 'operator', 'builtin', 'format'];
 const tables = new Map(TABLES.map((t) => [t, new Map()]));
 
-function define(table, key, entry) {
+function tableOf(table) {
   const map = tables.get(table);
   if (map === undefined) throw new Error(`spec-jq: no registry table ${table}`);
+  return map;
+}
+
+function define(table, key, entry) {
+  const map = tableOf(table);
   if (map.has(key)) throw new Error(`spec-jq: ${table} ${key} is defined twice`);
   map.set(key, entry);
 }
@@ -28,10 +39,40 @@ function read(table, key) {
   return tables.get(table).get(key);
 }
 
-/** Registers a parse function: `table` one of prefix, infix, postfix, statement, pattern. */
+// A builtin definition's key, checked to hold exactly one of fn, gen, body.
+function builtinKey(definition) {
+  const kinds = ['fn', 'gen', 'body'].filter((k) => definition[k] !== undefined);
+  const key = `${definition.name}/${definition.arity}`;
+  if (kinds.length !== 1) throw new Error(`spec-jq: builtin ${key} needs exactly one of fn, gen, body`);
+  return key;
+}
+
+/**
+ * Wave 4: replaces the entry under `key` in `table` (a syntax table, node, paths, match, operator, builtin or format)
+ * with `wrap(entry)`. The entry must be defined already; a refined builtin keeps its name and arity and exactly one
+ * of fn, gen, body.
+ */
+export function refine(table, key, wrap) {
+  const map = tableOf(table);
+  if (!map.has(key)) throw new Error(`spec-jq: ${table} ${key} is not defined, so it cannot be refined`);
+  const entry = wrap(map.get(key));
+  if (entry === undefined || entry === null) throw new Error(`spec-jq: the refinement of ${table} ${key} gave nothing`);
+  if (table === 'builtin' && builtinKey(entry) !== key) throw new Error(`spec-jq: refining builtin ${key} renamed it`);
+  map.set(key, entry);
+}
+
+/** Every key of `table`, in definition order (wave 4 refines entries by table). */
+export function keysOf(table) {
+  return [...tableOf(table).keys()];
+}
+
+/**
+ * Registers a parse function: `table` one of prefix, infix, postfix, statement, pattern. The `prefix number` entry is
+ * stored behind core/syntax.js guardNumberToken, so every number token it reads must carry its `text`.
+ */
 export function defineSyntax(table, key, parse) {
   if (!SYNTAX_TABLES.includes(table)) throw new Error(`spec-jq: no syntax table ${table}`);
-  define(table, key, parse);
+  define(table, key, table === 'prefix' && key === 'number' ? guardNumberToken(parse) : parse);
 }
 
 /** The parse function under `key` in `table`, or undefined. */
@@ -81,10 +122,7 @@ export function operatorOf(op) {
 
 /** Registers a builtin: {name, arity, ...} with exactly one of fn, gen, body (DESIGN.md "Builtins"). */
 export function defineBuiltin(definition) {
-  const kinds = ['fn', 'gen', 'body'].filter((k) => definition[k] !== undefined);
-  const key = `${definition.name}/${definition.arity}`;
-  if (kinds.length !== 1) throw new Error(`spec-jq: builtin ${key} needs exactly one of fn, gen, body`);
-  define('builtin', key, definition);
+  define('builtin', builtinKey(definition), definition);
 }
 
 /** The builtin `name/arity`, or undefined. */

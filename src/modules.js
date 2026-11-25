@@ -1,9 +1,11 @@
 // The wiring (leaf L01-api): every module of the program, imported once as the program loads, so each leaf's module
 // fills its registry entries (src/core/registry.js) before jq() runs a filter. The shared core first, then each
 // leaf's main module, layer by layer as design/dag.json orders them. No leaf adds a line here: a new file of a leaf
-// is imported from that leaf's own main module.
+// is imported from that leaf's own main module. Wave 4's modules (src/conformance/) come last, in leaf order: each
+// refines entries the modules before it registered (core/registry.js refine), a later leaf's over an earlier one's.
 
 import './core/errors.js';
+import './core/literal.js';
 import './core/value.js';
 import './core/dump.js';
 import './core/messages.js';
@@ -94,3 +96,10 @@ import './builtins/streams.js';
 import './builtins/sql.js';
 import './builtins/introspection.js';
 import './builtins/debug.js';
+
+import './conformance/literal-text.js';
+import './conformance/literal-negation.js';
+import './conformance/literal-compare.js';
+import './conformance/literal-parse.js';
+import './conformance/literal-messages.js';
+import './conformance/literal-formats.js';

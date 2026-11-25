@@ -12,6 +12,11 @@
 //   number    value: the double                                   eof       value: null, the last token
 //   string    value: its parts, an array of strings and token arrays, each token array one `\(...)` interpolation's
 //             tokens ending with its own eof token; a string with no interpolation has the one part [text]
+//
+// A number token also carries `text`: its characters exactly as written (`1.000`, `1e3`, `.5`), which wave 4's
+// literal leaf reads (DESIGN.md "Wave 4: conformance"). No output of jq() shows it, so core enforces it instead:
+// core/registry.js registers the `prefix number` parse function behind guardNumberToken, and a number token without
+// its text stops the compile, so a lexer that leaves it out fails every wave-1 case that writes a number.
 
 /** The words the lexer makes keyword tokens of (a `.word` field or an object key may still spell one). */
 export const KEYWORDS = new Set([
@@ -66,6 +71,23 @@ export const STATEMENT_POWER = 20;
 
 /** The infix operators the parser core itself makes Binary nodes of ({kind: 'Binary', op, left, right}). */
 export const BINARY_OPERATORS = new Set(['+', '-', '*', '/', '%', '==', '!=', '<', '<=', '>', '>=']);
+
+/** A number token's `text`: jq-1.8.2's number literal (src/lexer.l), its characters exactly as written. */
+export const NUMBER_TEXT = /^(?:[0-9]+(?:\.[0-9]*)?|\.[0-9]+)(?:[eE][+-]?[0-9]+)?$/;
+
+/**
+ * `parse`, the `prefix number` parse function, behind the check that its token carries its `text` (a string of
+ * NUMBER_TEXT). core/registry.js registers that entry only through this, so every number literal of every program
+ * passes the check, a refinement of the entry included; a token without it is a wiring bug, thrown as a plain Error.
+ */
+export function guardNumberToken(parse) {
+  return (p, token) => {
+    if (typeof token.text !== 'string' || !NUMBER_TEXT.test(token.text)) {
+      throw new Error(`spec-jq: a number token must carry its text, its characters as written (DESIGN.md "Tokens"), not ${String(token.text)}`);
+    }
+    return parse(p, token);
+  };
+}
 
 /** The key a token's syntax is registered under: its text for punctuation and keywords, else its type. */
 export function tokenKey(token) {

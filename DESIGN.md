@@ -4,10 +4,14 @@ spec-jq is jq, the JSON processor, written again in plain JavaScript: ES modules
 I/O. Its behaviour is jq 1.8.2's, exactly: every hidden case is checked against the `jq-1.8.2` binary. "Checked" is
 the word: a passing suite is evidence, never a proof.
 
-The work is cut into **80 leaves** (design/dag.json). Each leaf is one piece of the language or of the builtin library
+The work is cut into **86 leaves** (design/dag.json). Each leaf is one piece of the language or of the builtin library
 with its own files, a weight, a layer, and the leaves it builds on. The seed already holds every leaf's file as a stub
 that is wired in and reachable from `src/index.js`, so a pull request for a leaf replaces that leaf's own files and
 touches no other leaf's. This document is the contract those files are written to.
+
+Waves 1 to 3 (80 leaves) build jq-1.8.2 with one deliberate difference: a number is a double. Wave 4 (6 leaves) closes
+it: jq-1.8.2 keeps a number literal's text, and so do they (see [Wave 4: conformance](#wave-4-conformance)). Nothing
+in waves 1 to 3 needs to know about wave 4.
 
 - [The public API](#the-public-api)
 - [Values](#values)
@@ -23,6 +27,7 @@ touches no other leaf's. This document is the contract those files are written t
 - [The registry](#the-registry)
 - [Layers and imports](#layers-and-imports)
 - [Leaves](#leaves)
+- [Wave 4: conformance](#wave-4-conformance)
 - [What a pull request must meet](#what-a-pull-request-must-meet)
 - [Out of scope, and where this design parts from jq](#out-of-scope-and-where-this-design-parts-from-jq)
 
@@ -60,8 +65,11 @@ jq values are plain JSON values, and nothing else:
   backtracking all share values.
 - Object keys keep JavaScript's own order. jq keeps insertion order, which differs only for integer-like keys such as
   `"0"` or `"17"`. The hidden cases never let that difference show.
-- Numbers are IEEE doubles. jq 1.8.2 also keeps a number literal's original text (`1.000`, `1E+21`, 30 digits). This
-  design does not. The hidden cases never let that difference show either (see the last section).
+- Numbers are IEEE doubles. jq 1.8.2 also keeps a number literal's original text (`1.000`, `1E+21`, 30 digits).
+  Waves 1 to 3 do not, and their hidden cases never let that difference show (see the last section). Wave 4 does: once
+  its leaf L81 has landed, a number may also be a `LiteralNumber` (`src/core/literal.js`), and core keeps it away from
+  every piece of code that was not written for it, so code of waves 1 to 3 only ever sees doubles
+  ([Wave 4: conformance](#wave-4-conformance)).
 
 ## Errors
 
@@ -82,6 +90,7 @@ jq's own messages are compared **exactly**, so they are built in one way everywh
     point is no more than 15 places past the last digit and no more than 3 zeros sit after `0.`, else exponent form
     with at least two digits. So `1e+17`, `1e-05`, `1000000000000000`, `0.0001`.
   - NaN prints `null`. The infinities print as the largest double, `1.7976931348623157e+308`. `-0` prints `-0`.
+  - A `LiteralNumber` (wave 4) prints its own text, never `formatNumber`'s.
   - Strings escape `"`, `\`, the control characters and DEL; nothing else is escaped.
 - `dumpTrunc(value)` is jq's `jv_dump_string_trunc` with jq's 30-byte buffer, which every value quoted in an error
   message goes through. A long value is cut to at most 29 bytes of UTF-8, ending `...` plus the closing `"`, `]` or
@@ -121,7 +130,7 @@ jq(filter, input)                        src/index.js      (L01-api)
 | `field` | `.name`: the name, no dot. A keyword is a field here, as in `.and` |
 | `binding` | `$name`: the name, no `$` |
 | `format` | `@name`: the name, no `@` |
-| `number` | the double. `1`, `1.5`, `.5`, `1.`, `1e3`, `1.5E-2` |
+| `number` | the double. `1`, `1.5`, `.5`, `1.`, `1e3`, `1.5E-2`. The token also has `text`, its characters exactly as written (`1.000`, `1e3`, `.5`), which wave 4 reads (L81). Core holds the `prefix number` parse function to it: a number token without its `text` stops the compile (below) |
 | `string` | its parts: an array of strings and token arrays. Each token array is one `\(...)` interpolation's tokens, ending with its own `eof`. A string with no interpolation is `[text]`. Escapes: `\" \\ \/ \b \f \n \r \t \uXXXX`, exactly JSON's, as jq hands them to its JSON parser. A high surrogate escape must be followed at once by a low surrogate escape, and the pair is joined; a high one alone (`"\ud800"`, `"\ud800x"`, `"\ud800A"`) is a compile error. A lone **low** surrogate escape (`"\udc00"`) becomes U+FFFD. Any other escape is a compile error. A raw newline inside a string is allowed |
 | `eof` | `null`, the last token |
 
@@ -129,6 +138,15 @@ Whitespace is space, tab, CR and LF. A comment runs from `#` to the end of the l
 newline continues it onto the next line, and `\\` is a backslash pair. Any other character is a compile error.
 
 `tokenKey(token)` is the key a token's syntax is registered under: the text for `punct` and `keyword`, else the type.
+
+**A number token's `text` is checked by core.** No output of `jq()` shows the text before wave 4, so no wave-1 case
+could hold a lexer to it, and wave 4's L81, which may not touch `src/lexer/`, could never land on a lexer without it.
+So `defineSyntax('prefix', 'number', parse)` (`src/core/registry.js`) stores `parse` behind
+`guardNumberToken` (`src/core/syntax.js`): before `parse` runs, the token's `text` must be a string spelling a
+number literal (`NUMBER_TEXT`), or the compile throws `spec-jq: a number token must carry its text ...`, a plain
+`Error` (a case records it as `spec-jq: internal: ...`). Every number literal of every program passes there, a
+refinement of the entry included, so a lexer that leaves `text` out fails every case that writes a number, G01's
+own among them.
 
 ## The parser
 
@@ -347,7 +365,8 @@ nothing extra: the identity rule below covers them.
 
 In the seed, a wave-1 leaf's builtins are `fn` stubs, and every later wave's are `gen` stubs: a generator that raises
 the leaf's not-implemented error on its first step, before any argument is evaluated, so no case passes on a stub by
-giving no output (`first(empty)`, `limit(0; 1)`). The leaf's pull request picks the right form.
+giving no output (`first(empty)`, `limit(0; 1)`). The leaf's pull request picks the right form. Wave 4 registers no
+builtin, and its stubs are inert ([Wave 4: conformance](#wave-4-conformance), "Stubs").
 
 ## Path mode
 
@@ -403,7 +422,7 @@ it loads, and a key defined twice throws at load.
 
 | define | read | key, entry |
 |---|---|---|
-| `defineSyntax(table, key, parse)` | `syntaxOf` | `prefix`, `statement`: `parse(p, token)`; `infix`, `postfix`: `parse(p, left, token)`; `pattern`: `parse(p, token)`, and for `?//`, `parse(p, first)` returning the patterns list |
+| `defineSyntax(table, key, parse)` | `syntaxOf` | `prefix`, `statement`: `parse(p, token)`; `infix`, `postfix`: `parse(p, left, token)`; `pattern`: `parse(p, token)`, and for `?//`, `parse(p, first)` returning the patterns list. `prefix number` is stored behind core's check of the token's `text` ([Tokens](#tokens)) |
 | `defineNode(kind, evaluate)` | `nodeOf` | `evaluate(node, input, env)` |
 | `definePaths(kind, paths)` | `pathsOf` | `paths(node, pv, env)` |
 | `definePattern(kind, match)` | `patternOf` | `match(pattern, value, env)` returns Envs. `Alternatives`: `bind(patterns, value, env, body)` |
@@ -411,10 +430,15 @@ it loads, and a key defined twice throws at load.
 | `defineBuiltin(definition)` | `builtinOf(name, arity)`, `builtinKeys()` | see [Builtins](#builtins) |
 | `defineFormat(name, fn)` | `formatOf` | `fn(value)` returns a string |
 
+Wave 4 changes how entries that other leaves registered answer, without touching their files: `refine(table, key,
+wrap)` replaces the entry under `key` with `wrap(entry)`, and `keysOf(table)` lists a table's keys. The tables are
+`prefix`, `infix`, `postfix`, `statement` and `pattern` (syntax), `node`, `paths`, `match` (pattern matchers),
+`operator`, `builtin` and `format`. Only wave 4 refines (see [Wave 4: conformance](#wave-4-conformance)).
+
 ## Layers and imports
 
-`design/dag.json` `layers` is the import direction: **core, lexer, parser, eval, builtins, api**. A module may import
-from its own layer or an earlier one, never a later one.
+`design/dag.json` `layers` is the import direction: **core, lexer, parser, eval, builtins, conformance, api**. A module
+may import from its own layer or an earlier one, never a later one.
 
 - A module's layer is its leaf's. A `src/core/**` module is in `core`.
 - The registry is how an earlier layer reaches a later one: the parser core never imports a construct, and the
@@ -422,11 +446,12 @@ from its own layer or an earlier one, never a later one.
 
 | directory | layer | holds |
 |---|---|---|
-| `src/core/` | core | shared and complete in the seed: `errors`, `value`, `dump`, `messages`, `syntax`, `env`, `registry`, `eval`, `patterns`. Any leaf may touch it, but each change is shared by every leaf, so keep it small. A core change that breaks a landed leaf is a regression |
+| `src/core/` | core | shared and complete in the seed: `errors`, `literal`, `value`, `dump`, `messages`, `syntax`, `env`, `registry`, `eval`, `patterns`. Any leaf may touch it, but each change is shared by every leaf, so keep it small. A core change that breaks a landed leaf is a regression. No wave-4 leaf needs a core change: what wave 4 builds on is already here, inert until L81 lands |
 | `src/lexer/` | lexer | L02-lexer |
 | `src/parser/` | parser | L03-parser |
 | `src/eval/` | eval | the language: each construct's parse functions and evaluators in one file |
 | `src/builtins/` | builtins | the library |
+| `src/conformance/` | conformance | wave 4: refinements of other leaves' registry entries, one main file a leaf |
 | `src/index.js`, `src/compile.js`, `src/modules.js`, `src/api/` | api | L01-api |
 
 **Each leaf owns:**
@@ -453,7 +478,10 @@ signatures.
 - `compare(a, b)` and `equals(a, b)` (L11-compare);
 - `getPath(value, path)` and `pathsOf(node, value, env)` (L26-paths);
 - `setPath(value, path, x)` and `deletePaths(value, paths)` (L28-setpath-del);
-- `matches(input, regex, flags, testOnly)` (L70-regex).
+- `matches(input, regex, flags, testOnly)` (L70-regex);
+- `parseDecimal(text)`, `decimalText(decimal)` and `literalOf(decimal)` (L81-literal-text): a literal's decimal
+  `{sign, digits, exponent}` (`sign` 1 or -1, `digits` the coefficient with leading zeros dropped and trailing zeros
+  kept, `'0'` for a zero), its text, and its `LiteralNumber`.
 
 ## Leaves
 
@@ -557,6 +585,20 @@ Every file named here is a stub in the seed.
 | **L79-introspection** builtins, have_decnum, have_literal_numbers | 2 | builtins | L12 | - | `src/builtins/introspection.js` | builtins builtins/0 have_decnum/0 have_literal_numbers/0 |
 | **L80-debug** debug, debug(msgs), stderr: the input passed on, nothing written | 2 | builtins | L12, L15 | - | `src/builtins/debug.js` | builtins debug/0 debug/1 stderr/0 |
 
+### Wave 4: number literals
+
+Each wave-4 leaf registers nothing: it **refines** entries other leaves registered (the last column), from its own
+files, under the contract in [Wave 4: conformance](#wave-4-conformance).
+
+| Leaf | Weight | Layer | Parents | Group | Main file | Refines |
+|---|---|---|---|---|---|---|
+| **L81-literal-text** every number literal of the program and every number of the input is a `LiteralNumber`, carried through the basic constructs and written by its text by `tojson`, `tostring`, interpolation, `@text` and `@json` | 8 | conformance | L04, L05, L06, L07, L08, L14, L15, L16, L17, L21, L22, L23, L48, L57 | - | `src/conformance/literal-text.js` | prefix `number`; node Literal and the carriers' nodes, Call among them; builtins tojson/0 tostring/0; formats text json; every other builtin and format behind a plain shim. Turns literals on. Exports `parseDecimal` `decimalText` `literalOf` |
+| **L82-literal-negation** unary `-`, `length` and `abs` of a literal keep it a literal: the literal `-0` is 0, `-1.50` is `-1.50` | 2 | conformance | L81, L09, L18, L64, L66 | - | `src/conformance/literal-negation.js` | node Negate; builtins length/0 abs/0 |
+| **L83-literal-compare** two literals compare as decimals under `==` `!=` `<` `<=` `>` `>=`, at any depth inside arrays and objects | 3 | conformance | L81, L11 | - | `src/conformance/literal-compare.js` | node Binary (its six comparison operators) |
+| **L84-literal-parse** `tonumber` and `fromjson` make literals of the numbers they read | 3 | conformance | L81, L48, L49 | - | `src/conformance/literal-parse.js` | builtins tonumber/0 fromjson/0 |
+| **L85-literal-messages** the messages of `+ - * / %` and the key in `.[e]`'s `Cannot index` message quote a literal by its text | 2 | conformance | L81, L06, L09, L10 | - | `src/conformance/literal-messages.js` | node Binary (`+ - * / %`); node Index |
+| **L86-literal-formats** `@csv` `@tsv` `@sh` `@html` `@uri` `@base64` `@base32` and `join(s)` write a literal by its text | 3 | conformance | L81, L54, L58, L59 | - | `src/conformance/literal-formats.js` | formats csv tsv sh html uri base64 base32; builtin join/1 |
+
 ### Claim groups
 
 A **claim group** binds leaves that only make sense together, usually because jq defines one through another. A group
@@ -575,7 +617,204 @@ completes only part of a group is refused.
 
 **Ownership.** Each piece of syntax, each node kind, each operator and each builtin belongs to exactly one leaf: the
 leaf whose cases exercise it. If your leaf needs something a parent exports, import it. If a parent's code is wrong,
-that is the parent's bug: it fails the parent's own cases, and the fix is a pull request on that leaf.
+that is the parent's bug: it fails the parent's own cases, and the fix is a pull request on that leaf. A wave-4
+refinement belongs to the leaf that makes it, and changes the refined entry's answer only where that leaf's cases look.
+
+## Wave 4: conformance
+
+Waves 1 to 3 differ from jq-1.8.2 in one deliberate way: a number is a double. jq-1.8.2 keeps a number literal as the
+decimal it was written as, and that shows in what it prints and in how two literals compare. Wave 4 closes that
+difference. Its six leaves add no syntax, no node kind and no builtin. Each one changes how constructs that other leaves
+own answer when a literal reaches them, by **refining** those leaves' registry entries from its own files. No wave-4
+leaf changes `src/core`: the seed's core already holds what they build on, and it stays inert until L81 lands.
+
+### What jq-1.8.2 does with a literal
+
+The sources are `src/jv.c`, `src/jv_print.c` and `src/builtin.c` at tag `jq-1.8.2`, and the "toliteral number" section
+of `tests/jq.test`.
+
+- **What a literal is.** Every number literal of the program and every number of the input is one. `jq()` receives a
+  JSON value, not text, so each number of the input is the literal `JSON.stringify` writes for it, with `-0` for a
+  negative zero. An input `1e21` is the literal `1e+21`, and an input `0.00001` is the literal `0.00001`.
+- **Its decimal.** A literal is the decimal as written, every digit kept: the coefficient's digits with leading zeros
+  dropped and trailing zeros kept, and an exponent. So `1.000` is 1000 × 10^-3, `1e3` is 1 × 10^3 and `100e-2` is
+  100 × 10^-2.
+- **Its double.** This is what arithmetic and every builtin that computes sees: the decimal rounded to 17 significant
+  digits (half to even), then to the nearest double (`jvp_literal_number_to_double`).
+- **Its text.** This is what `jq -c`, `tojson`, `tostring`, interpolation, the formats and the error messages write. It
+  is decNumber's to-scientific-string of the decimal (`jv_number_get_literal`). Take the coefficient's digits c, the
+  exponent e, and the adjusted exponent a = e + (the number of digits of c) - 1.
+  - When e <= 0 and a >= -6, the text is plain: `1.000`, `100`, `0.000001`, `123456789012345678901234567890`.
+  - Otherwise it is `d.dddE+n` or `d.dddE-n`: `1e3` is `1E+3`, `12e1` is `1.2E+2`, `0.0000001` is `1E-7`, `1e1000` is
+    `1E+1000`, and an input `1e21` is `1E+21`.
+  - A negative literal starts with `-`, so an input -0 is `-0`.
+
+  Any other number is written as `formatNumber` writes it, as before.
+- **What keeps a literal.** Passing the value on unchanged keeps it, however far: into and out of arrays, objects,
+  variables and functions. Four operations keep it too:
+  - unary `-` is decimal negation, 0 - x with the zero at x's exponent (`jv_number_negate`), so `-0` is `0`, `-0.0` is
+    `0.0` and `-1.50` is `-1.50`;
+  - `length` of a number is the decimal absolute value (`jv_number_abs`);
+  - `abs` is `if . < 0 then -. else . end` (src/builtin.jq);
+  - `tonumber` and `fromjson` make literals of the text they read.
+- **What drops it.** Arithmetic (`+ - * / %`) and every builtin that computes a number drop it. Their result is a
+  double, written as `formatNumber` writes it: `1.000 + 0` is `1`, and `13911860366432393 - 10` is
+  `13911860366432382`.
+- **Comparison.** Two literals compare as decimals (`decNumberCompare`). So `1.000 == 1` is true,
+  `13911860366432393 == 13911860366432392` is false, and `1e1000 < 1e1001` is true. A literal and any other number
+  compare as doubles. Arrays and objects compare member by member under the same rule.
+
+### The representation
+
+`src/core/literal.js` is in the seed's core:
+
+- **`LiteralNumber`** is a frozen `{value, text}`: `value` is its double and `text` its text. `typeOf` calls it a
+  number, `dump` writes its `text`, it is truthy, `isObject` says it is not an object, and `identical` compares it by
+  its double.
+- **`enableLiterals(importNumber)`** turns literals on. L81 calls it once, as it loads. Until then no `LiteralNumber`
+  exists, nothing below happens, and core answers exactly as it did before wave 4.
+- Once literals are on, **`fromJS`** makes each input number `importNumber(x)` and marks each array and object that
+  holds a literal at any depth.
+- **`noteContainer(c)`** marks a container built from values as they are, when one of its members is a literal or a
+  marked container. A leaf that builds containers out of literals calls it, so the mark always holds: **every container
+  that holds a literal is marked**.
+- **`plain(v)`** is what code of waves 1 to 3 is handed: a literal's double; for a marked container, a copy with every
+  literal replaced (made once per container); anything else, itself. `identical` takes such a copy for the container it
+  was made from.
+- Also `isLiteral(v)`, `numberValue(v)` (the double of any number), `holdsLiterals(c)`, and `carryInput(kind)` (below).
+
+### The guard: a literal reaches only code written for it
+
+Once literals are on, core keeps them away from every evaluator except the ones a wave-4 leaf names:
+
+- `evaluate(node, input, env)` hands the node's evaluator `plain(input)`, unless the node's kind is an **input
+  carrier** (`carryInput(kind)`). It yields `plain(v)` for each output.
+- A **`Carry`** node is the exception for outputs. `carried(node)` (`src/core/eval.js`) is `{kind: 'Carry', body}`, the
+  same node each time, and `evaluate` yields its outputs as they are. An evaluator gets raw outputs only from a child
+  field that a wave-4 leaf replaced by `carried(child)`.
+- `evaluatePaths`, and destructuring by any pattern but `$name`, see and give plain values. Path mode never carries a
+  literal.
+- `argCombos` and `Binary` evaluate their nodes through `evaluate`, so a builtin's arguments and an operator's operands
+  are plain.
+
+So code of waves 1 to 3 sees a literal in three places only: as the input of an input carrier, as the output of a
+`Carry` child, and as the value of a `$name` bound to one, which L05's `Var` evaluator passes on. A wave-4 leaf chooses
+all three, after reading that code. If a landed evaluator cannot take a literal, the
+wave-4 leaf replaces it. `jq()` evaluates the program's root through `evaluate`, so its outputs are always plain JSON
+values. L01-api needs no change.
+
+### Refinements
+
+- `refine(table, key, wrap)` (`src/core/registry.js`) replaces the entry under `key` in `table` with `wrap(entry)`: a
+  function of the current entry that returns the new one. The entry must already exist. A refined builtin keeps its name
+  and arity and exactly one of fn, gen, body. `keysOf(table)` lists a table's keys. `Binary` and `Carry` are core's
+  node kinds: refine `Binary` like any other, and never `Carry`.
+- `src/modules.js` loads `src/conformance/` last, one leaf after another in dag.json order. So every entry exists before
+  a wave-4 leaf refines it, and a later leaf's refinement wraps an earlier one's.
+- A refinement may call the entry it wraps or replace it. Code it replaces becomes its own, and every hidden case of the
+  leaf it replaced must still pass.
+- Several leaves may refine one entry: `Binary` (L83 and L85) and `Index` (L81 and L85). Each handles its own part and
+  passes the rest to the entry it wraps.
+- A leaf that names a kind with `carryInput` answers for that kind's evaluator receiving raw input.
+- **A builtin or format.** Its outermost entry receives its input as it is, and the definition waves 1 to 3 registered
+  receives it plain (L81 makes this hold). A wave-4 leaf that refines a builtin defined in jq source (`params` and
+  `body`) gives it the fn or gen form, or its input stays plain.
+
+### L81's carriers: the scope of wave 4
+
+L81 carries a literal, as it is, through these constructs, and wave 4's hidden cases route a literal through these
+alone before they turn it into text:
+
+- `.`, `|`, `,` and parentheses;
+- `E as $name | Q` and `$name`, for the `$name` pattern only;
+- `.name`, `."name"`, `.[e]` and their `?` forms: the element comes out as it is, while the key `e` is evaluated plain;
+- `.[]` and `.[]?`, for each element;
+- `[...]`, and the values of `{...}`;
+- `if`: its branches (the condition is evaluated plain);
+- `a // b`: both sides;
+- `try E` and `try E catch H`: the outputs of both (the value `H` receives is plain);
+- `reduce` and `foreach`: the source's items and the state, through INIT, UPDATE and EXTRACT;
+- `label $name | Q`;
+- `def`, the query after it, and a call of a function the program defines: the input into the body and the body's
+  outputs (its arguments, `$` or filter, are plain);
+- string interpolation, `tojson`, `tostring`, `@text` and `@json`, bare or before a string: each writes a literal by its
+  text.
+
+Every message one of these constructs raises about a value it carries quotes the literal's text: `1.000 | .[]` raises
+`Cannot iterate over number (1.000)`.
+
+Everything else sees and makes plain doubles:
+
+- every operator;
+- every builtin and format not named above (`map`, `select`, `sort`, `keys`, `add`, `getpath`, `first`, ...);
+- slices, path expressions and every assignment;
+- destructuring patterns and `?//`;
+- `error`, and the value `catch` receives.
+
+A literal that passes through any of these comes out as its double and is written as `formatNumber` writes it. jq-1.8.2
+would still write the literal there (`[1.000] | map(.) | tojson` is `"[1.000]"` in jq). No hidden case looks at such a
+program. The later wave-4 leaves widen the list, each by the names in its row.
+
+L81 holds all of this as follows:
+
+- In a refinement of the `prefix number` syntax it reads the token's `text`, and it makes each `Literal` node with text
+  a `LiteralNumber`, the same one each time the node runs. The landed lexer is bound to give that `text`: core checks
+  it on every number token since wave 1 ("Tokens").
+- It calls `enableLiterals` with the importer of input numbers described above.
+- It names its carriers' kinds with `carryInput` and wraps the child fields they carry in `carried(child)`.
+- It marks the arrays and objects that `[...]` and `{...}` build (`noteContainer`).
+- It refines `tojson`, `tostring`, `@text` and `@json`.
+- It refines `Call` so that a function the program defines gets its input as it is.
+- It puts every other builtin and format behind a shim that hands the entry `plain(input)`. A later wave-4 leaf's
+  refinement wraps outside the shim: it sees the input as it is and calls the shim for what it leaves alone.
+
+L81 turns literals on for every landed leaf's code at once. Every hidden case of waves 1 to 3 and of the pool must
+still pass with it, which is what proves its guard tight.
+
+### The other wave-4 leaves
+
+- **L82-literal-negation.** Unary `-` of a literal is decimal negation, and `length` and `abs` of a literal keep it a
+  literal. So `-0` is `0`: this is the `-0` quirk, where `-0 | tostring` is `"0"` while an input -0 stays `"-0"`.
+  Likewise `-1.50 | tojson` is `"-1.50"`, `-0 | atan2(.; -1)` is pi, and `-.` on an input 0 is `0`. `-(0 + 0)` is still
+  `-0`, because a sum is no literal. It names `Negate` an input carrier and evaluates its operand as
+  `carried(operand)`. For a value that is no literal it calls L09's `negate`.
+- **L83-literal-compare.** `==`, `!=`, `<`, `<=`, `>` and `>=` compare two literals as decimals, at any depth inside
+  arrays and objects. Any other pair compares as before. `sort`, `unique`, `group_by`, `min`, `max`, `contains` and the
+  other builtins that compare keep comparing doubles in wave 4.
+- **L84-literal-parse.** `tonumber` of a string and `fromjson` make literals of the numbers they read:
+  `"1.000" | tonumber | tojson` is `"1.000"`, and `"[1e3]" | fromjson | tojson` is `"[1E+3]"`. `tonumber` of a literal
+  gives it back as it is. What either accepts, and the messages either raises, stay L48's and L49's.
+- **L85-literal-messages.** These messages quote a literal operand or key by its text:
+  - the messages of `+ - * / %`, for example `string ("a") and number (1.000) cannot be added` and
+    `number (1.000) and number (0) cannot be divided because the divisor is zero`;
+  - the `Cannot index <type> with <type> (<key>)` message of `.[e]`.
+- **L86-literal-formats.** `@csv`, `@tsv`, `@sh`, `@html`, `@uri`, `@base64` and `@base32`, bare or before a string, and
+  `join(s)`, write a literal by its text, as jq writes each through `jv_dump_string` or `tostring`.
+
+Each wave-4 hidden case puts a literal on the path its leaf changes. Each leaf's case set also holds both sides of the
+line it draws: a literal next to a computed number of the same double, a literal next to its negation, two literals of
+one double. So no answer that ignores literals passes all of a leaf's cases.
+
+### Stubs
+
+A wave-4 leaf registers nothing new, so its seed stub refines nothing and does not turn literals on. The stub is a
+module wired into `src/modules.js` that declares the leaf. Its exports throw the leaf's not-implemented error, and
+nothing calls them. So the seed answers wave 4's cases as waves 1 to 3 do, which is the answer each case is built to
+refute.
+
+### jq's own test file
+
+jq-1.8.2's `tests/jq.test` is no leaf. Each of its tests that stays inside waves 1 to 3 tests constructs that those
+waves' leaves own. A leaf made of them would own nothing to change: it could newly pass only through fixes to other
+leaves' files, which its pull request may not touch. The file is public, too (`examples/`). Instead, its toliteral
+section and its other literal tests seed wave 4's hidden cases:
+
+- big exponents;
+- `abs` and `length` of literals;
+- the `cannot be added` message of a 30-digit number.
+
+Each one is rewritten so that a literal the test writes in its input is written in the filter, because a case's input
+reaches jq as `JSON.stringify` writes it.
 
 ## What a pull request must meet
 
@@ -654,13 +893,17 @@ These names have no leaf here. A program that uses them is not cased.
 
 **Where a JavaScript clone parts from jq-1.8.2, and the cases never look:**
 
-- **Number literal text.** jq keeps a literal's original text: `1.000`, `1E+21`, an integer of 30 digits. This design
-  has doubles only, and its number text is `src/core/dump.js`'s. No case turns into text a number whose jq text differs
-  from that, whether through `tojson`, `tostring`, interpolation, formats or error messages.
-- **The literal `-0`**: jq prints the literal `-0` as `0` but an input `-0` as `-0`.
+- **Number literal text, in waves 1 to 3.** jq keeps a literal's original text: `1.000`, `1E+21`, an integer of 30
+  digits. Waves 1 to 3 have doubles only, and their number text is `src/core/dump.js`'s. No case of theirs turns into
+  text a number whose jq text differs from that, whether through `tojson`, `tostring`, interpolation, formats or error
+  messages. Wave 4 is where the cases look ([Wave 4: conformance](#wave-4-conformance)).
+- **The literal `-0`, in waves 1 to 3**: jq prints the literal `-0` as `0` but an input `-0` as `-0`. Wave 4's
+  L82-literal-negation is where the cases look.
+- **Literals beyond L81's carriers.** Wave 4 keeps a literal only through the constructs its leaves name. Elsewhere it
+  becomes its double, where jq would keep it (`[1.000] | map(.) | tojson` is `"[1.000]"` in jq), and no case looks.
 - **The key order of integer-like keys** (see [Values](#values)).
-- **Strings compared by identity in path mode** (`identical` compares strings by content; jq compares them by
-  reference).
+- **Strings and numbers compared by identity in path mode** (`identical` compares strings by content and numbers by
+  their double; jq compares a string, and a number literal, by reference).
 - **Recursion and nesting depth.** Cases stay within a few hundred levels; JavaScript's stack is not jq's.
 - **The regular-expression engine.** jq uses Oniguruma. The cases keep to the subset the manual documents and that
   can be written over JavaScript's `RegExp` with code point offsets. Messages for an invalid regular expression are

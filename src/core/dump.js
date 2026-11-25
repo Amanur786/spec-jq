@@ -8,9 +8,13 @@
 //   strings   jvp_dump_string: `"` and `\` escaped, \b \t \n \f \r by name, every other control character and DEL as
 //             \u00XX (lower-case hex), everything else as it is
 //   arrays, objects   no spaces; object keys in the object's own order
+//   literals  (wave 4, once L81 turns them on: core/literal.js) a LiteralNumber writes its own text, the decNumber
+//             text jq-1.8.2 keeps for a literal, never formatNumber's
 //
 // dumpTrunc is jv_dump_string_trunc, which error messages use: at most `size` - 1 bytes of UTF-8, cut short with
 // "..." and the closing bracket or quote.
+
+import { LiteralNumber } from './literal.js';
 
 /** How jq writes an infinite number: the largest double. */
 export const DBL_MAX_TEXT = '1.7976931348623157e+308';
@@ -67,6 +71,7 @@ export function dump(value) {
     default:
       break;
   }
+  if (value instanceof LiteralNumber) return value.text;
   if (Array.isArray(value)) return `[${value.map(dump).join(',')}]`;
   return `{${Object.keys(value).map((k) => `${formatString(k)}:${dump(value[k])}`).join(',')}}`;
 }
