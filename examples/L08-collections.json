@@ -1,0 +1,320 @@
+[
+  {
+    "id": "L08-collections.ex1",
+    "leaf": "L08-collections",
+    "needs": [
+      "L04-basics",
+      "L08-collections"
+    ],
+    "filter": "{}",
+    "input": null,
+    "expect": {
+      "o": [
+        {}
+      ]
+    },
+    "source": "tests/jq.test:31"
+  },
+  {
+    "id": "L08-collections.ex2",
+    "leaf": "L08-collections",
+    "needs": [
+      "L04-basics",
+      "L08-collections"
+    ],
+    "filter": "[]",
+    "input": null,
+    "expect": {
+      "o": [
+        []
+      ]
+    },
+    "source": "tests/jq.test:35"
+  },
+  {
+    "id": "L08-collections.ex3",
+    "leaf": "L08-collections",
+    "needs": [
+      "L04-basics",
+      "L08-collections"
+    ],
+    "filter": "{(0):1}",
+    "input": null,
+    "expect": {
+      "c": true
+    },
+    "source": "tests/jq.test:126"
+  },
+  {
+    "id": "L08-collections.ex4",
+    "leaf": "L08-collections",
+    "needs": [
+      "L04-basics",
+      "L08-collections"
+    ],
+    "filter": "[.]",
+    "input": [
+      2
+    ],
+    "expect": {
+      "o": [
+        [
+          [
+            2
+          ]
+        ]
+      ]
+    },
+    "source": "tests/jq.test:253"
+  },
+  {
+    "id": "L08-collections.ex5",
+    "leaf": "L08-collections",
+    "needs": [
+      "L04-basics",
+      "L08-collections"
+    ],
+    "filter": "[[2]]",
+    "input": [
+      3
+    ],
+    "expect": {
+      "o": [
+        [
+          [
+            2
+          ]
+        ]
+      ]
+    },
+    "source": "tests/jq.test:257"
+  },
+  {
+    "id": "L08-collections.ex6",
+    "leaf": "L08-collections",
+    "needs": [
+      "L04-basics",
+      "L08-collections"
+    ],
+    "filter": "[{}]",
+    "input": [
+      2
+    ],
+    "expect": {
+      "o": [
+        [
+          {}
+        ]
+      ]
+    },
+    "source": "tests/jq.test:261"
+  },
+  {
+    "id": "L08-collections.ex7",
+    "leaf": "L08-collections",
+    "needs": [
+      "L04-basics",
+      "L07-iterate",
+      "L08-collections"
+    ],
+    "filter": "[.[]]",
+    "input": [
+      "a"
+    ],
+    "expect": {
+      "o": [
+        [
+          "a"
+        ]
+      ]
+    },
+    "source": "tests/jq.test:265"
+  },
+  {
+    "id": "L08-collections.ex8",
+    "leaf": "L08-collections",
+    "needs": [
+      "L04-basics",
+      "L07-iterate",
+      "L08-collections"
+    ],
+    "filter": "[(.,1),((.,.[]),(2,3))]",
+    "input": [
+      "a",
+      "b"
+    ],
+    "expect": {
+      "o": [
+        [
+          [
+            "a",
+            "b"
+          ],
+          1,
+          [
+            "a",
+            "b"
+          ],
+          "a",
+          "b",
+          2,
+          3
+        ]
+      ]
+    },
+    "source": "tests/jq.test:269"
+  },
+  {
+    "id": "L08-collections.ex9",
+    "leaf": "L08-collections",
+    "needs": [
+      "L04-basics",
+      "L07-iterate",
+      "L08-collections"
+    ],
+    "filter": "[([5,5][]),.,.[]]",
+    "input": [
+      1,
+      2,
+      3
+    ],
+    "expect": {
+      "o": [
+        [
+          5,
+          5,
+          [
+            1,
+            2,
+            3
+          ],
+          1,
+          2,
+          3
+        ]
+      ]
+    },
+    "source": "tests/jq.test:273"
+  },
+  {
+    "id": "L08-collections.ex10",
+    "leaf": "L08-collections",
+    "needs": [
+      "L04-basics",
+      "L05-vars",
+      "L08-collections"
+    ],
+    "filter": "1 as $x | 2 as $y | [$x,$y,$x]",
+    "input": null,
+    "expect": {
+      "o": [
+        [
+          1,
+          2,
+          1
+        ]
+      ]
+    },
+    "source": "tests/jq.test:498"
+  },
+  {
+    "id": "L08-collections.ex11",
+    "leaf": "L08-collections",
+    "needs": [
+      "L04-basics",
+      "L05-vars",
+      "L06-access",
+      "L07-iterate",
+      "L08-collections"
+    ],
+    "filter": "[1,2,3][] as $x | [[4,5,6,7][$x]]",
+    "input": null,
+    "expect": {
+      "o": [
+        [
+          5
+        ],
+        [
+          6
+        ],
+        [
+          7
+        ]
+      ]
+    },
+    "source": "tests/jq.test:502"
+  },
+  {
+    "id": "L08-collections.ex12",
+    "leaf": "L08-collections",
+    "needs": [
+      "L04-basics",
+      "L05-vars",
+      "L08-collections"
+    ],
+    "filter": "1 as $x | [$x,$x,$x as $x | $x]",
+    "input": null,
+    "expect": {
+      "o": [
+        [
+          1,
+          1,
+          1
+        ]
+      ]
+    },
+    "source": "tests/jq.test:520"
+  },
+  {
+    "id": "L08-collections.ex13",
+    "leaf": "L08-collections",
+    "needs": [
+      "L04-basics",
+      "L05-vars",
+      "L08-collections"
+    ],
+    "filter": ". as $foo | [$foo, $bar]",
+    "input": null,
+    "expect": {
+      "c": true
+    },
+    "source": "tests/jq.test:559"
+  },
+  {
+    "id": "L08-collections.ex14",
+    "leaf": "L08-collections",
+    "needs": [
+      "L04-basics",
+      "L08-collections"
+    ],
+    "filter": "[1,2,3]",
+    "input": [
+      5,
+      6
+    ],
+    "expect": {
+      "o": [
+        [
+          1,
+          2,
+          3
+        ]
+      ]
+    },
+    "source": "tests/jq.test:826"
+  },
+  {
+    "id": "L08-collections.ex15",
+    "leaf": "L08-collections",
+    "needs": [
+      "L04-basics",
+      "L08-collections"
+    ],
+    "filter": "{",
+    "input": null,
+    "expect": {
+      "c": true
+    },
+    "source": "tests/jq.test:2074"
+  }
+]

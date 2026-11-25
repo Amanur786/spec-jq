@@ -1,0 +1,143 @@
+[
+  {
+    "id": "L06-access.ex1",
+    "leaf": "L06-access",
+    "needs": [
+      "L04-basics",
+      "L06-access"
+    ],
+    "filter": ".foo",
+    "input": {
+      "foo": 42,
+      "bar": 43
+    },
+    "expect": {
+      "o": [
+        42
+      ]
+    },
+    "source": "tests/jq.test:148"
+  },
+  {
+    "id": "L06-access.ex2",
+    "leaf": "L06-access",
+    "needs": [
+      "L04-basics",
+      "L06-access"
+    ],
+    "filter": ".foo | .bar",
+    "input": {
+      "foo": {
+        "bar": 42
+      },
+      "bar": "badvalue"
+    },
+    "expect": {
+      "o": [
+        42
+      ]
+    },
+    "source": "tests/jq.test:152"
+  },
+  {
+    "id": "L06-access.ex3",
+    "leaf": "L06-access",
+    "needs": [
+      "L04-basics",
+      "L06-access"
+    ],
+    "filter": ".foo.bar",
+    "input": {
+      "foo": {
+        "bar": 42
+      },
+      "bar": "badvalue"
+    },
+    "expect": {
+      "o": [
+        42
+      ]
+    },
+    "source": "tests/jq.test:156"
+  },
+  {
+    "id": "L06-access.ex4",
+    "leaf": "L06-access",
+    "needs": [
+      "L04-basics",
+      "L06-access"
+    ],
+    "filter": ".foo_bar",
+    "input": {
+      "foo_bar": 2
+    },
+    "expect": {
+      "o": [
+        2
+      ]
+    },
+    "source": "tests/jq.test:160"
+  },
+  {
+    "id": "L06-access.ex5",
+    "leaf": "L06-access",
+    "needs": [
+      "L04-basics",
+      "L06-access"
+    ],
+    "filter": ".[\"foo\"].bar",
+    "input": {
+      "foo": {
+        "bar": 42
+      },
+      "bar": "badvalue"
+    },
+    "expect": {
+      "o": [
+        42
+      ]
+    },
+    "source": "tests/jq.test:164"
+  },
+  {
+    "id": "L06-access.ex6",
+    "leaf": "L06-access",
+    "needs": [
+      "L04-basics",
+      "L06-access"
+    ],
+    "filter": ".\"foo\".\"bar\"",
+    "input": {
+      "foo": {
+        "bar": 20
+      }
+    },
+    "expect": {
+      "o": [
+        20
+      ]
+    },
+    "source": "tests/jq.test:168"
+  },
+  {
+    "id": "L06-access.ex7",
+    "leaf": "L06-access",
+    "needs": [
+      "L04-basics",
+      "L06-access"
+    ],
+    "filter": ".foo[.baz]",
+    "input": {
+      "foo": {
+        "bar": 4
+      },
+      "baz": "bar"
+    },
+    "expect": {
+      "o": [
+        4
+      ]
+    },
+    "source": "tests/jq.test:1701"
+  }
+]

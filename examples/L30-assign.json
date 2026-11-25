@@ -1,0 +1,406 @@
+[
+  {
+    "id": "L30-assign.ex1",
+    "leaf": "L30-assign",
+    "needs": [
+      "L04-basics",
+      "L06-access",
+      "L09-additive",
+      "L15-try",
+      "L30-assign"
+    ],
+    "filter": "try (.foo[-1] = 0) catch .",
+    "input": null,
+    "expect": {
+      "o": [
+        "Out of bounds negative array index"
+      ]
+    },
+    "source": "tests/jq.test:213"
+  },
+  {
+    "id": "L30-assign.ex2",
+    "leaf": "L30-assign",
+    "needs": [
+      "L04-basics",
+      "L06-access",
+      "L09-additive",
+      "L15-try",
+      "L30-assign"
+    ],
+    "filter": "try (.foo[-2] = 0) catch .",
+    "input": null,
+    "expect": {
+      "o": [
+        "Out of bounds negative array index"
+      ]
+    },
+    "source": "tests/jq.test:217"
+  },
+  {
+    "id": "L30-assign.ex3",
+    "leaf": "L30-assign",
+    "needs": [
+      "L04-basics",
+      "L06-access",
+      "L09-additive",
+      "L30-assign"
+    ],
+    "filter": ".[-1] = 5",
+    "input": [
+      0,
+      1,
+      2
+    ],
+    "expect": {
+      "o": [
+        [
+          0,
+          1,
+          5
+        ]
+      ]
+    },
+    "source": "tests/jq.test:221"
+  },
+  {
+    "id": "L30-assign.ex4",
+    "leaf": "L30-assign",
+    "needs": [
+      "L04-basics",
+      "L06-access",
+      "L09-additive",
+      "L30-assign"
+    ],
+    "filter": ".[-2] = 5",
+    "input": [
+      0,
+      1,
+      2
+    ],
+    "expect": {
+      "o": [
+        [
+          0,
+          5,
+          2
+        ]
+      ]
+    },
+    "source": "tests/jq.test:225"
+  },
+  {
+    "id": "L30-assign.ex5",
+    "leaf": "L30-assign",
+    "needs": [
+      "L04-basics",
+      "L06-access",
+      "L15-try",
+      "L30-assign"
+    ],
+    "filter": "try (.[999999999] = 0) catch .",
+    "input": null,
+    "expect": {
+      "o": [
+        "Array index too large"
+      ]
+    },
+    "source": "tests/jq.test:229"
+  },
+  {
+    "id": "L30-assign.ex6",
+    "leaf": "L30-assign",
+    "needs": [
+      "L04-basics",
+      "L06-access",
+      "L08-collections",
+      "L30-assign"
+    ],
+    "filter": ".[2:4] = ([], [\"a\",\"b\"], [\"a\",\"b\",\"c\"])",
+    "input": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7
+    ],
+    "expect": {
+      "o": [
+        [
+          0,
+          1,
+          4,
+          5,
+          6,
+          7
+        ],
+        [
+          0,
+          1,
+          "a",
+          "b",
+          4,
+          5,
+          6,
+          7
+        ],
+        [
+          0,
+          1,
+          "a",
+          "b",
+          "c",
+          4,
+          5,
+          6,
+          7
+        ]
+      ]
+    },
+    "source": "tests/jq.test:478"
+  },
+  {
+    "id": "L30-assign.ex7",
+    "leaf": "L30-assign",
+    "needs": [
+      "L04-basics",
+      "L06-access",
+      "L30-assign"
+    ],
+    "filter": ".message = \"goodbye\"",
+    "input": {
+      "message": "hello"
+    },
+    "expect": {
+      "o": [
+        {
+          "message": "goodbye"
+        }
+      ]
+    },
+    "source": "tests/jq.test:1221"
+  },
+  {
+    "id": "L30-assign.ex8",
+    "leaf": "L30-assign",
+    "needs": [
+      "L04-basics",
+      "L06-access",
+      "L30-assign"
+    ],
+    "filter": ".foo = .bar",
+    "input": {
+      "bar": 42
+    },
+    "expect": {
+      "o": [
+        {
+          "foo": 42,
+          "bar": 42
+        }
+      ]
+    },
+    "source": "tests/jq.test:1225"
+  },
+  {
+    "id": "L30-assign.ex9",
+    "leaf": "L30-assign",
+    "needs": [
+      "L04-basics",
+      "L06-access",
+      "L30-assign"
+    ],
+    "filter": ".[2][3] = 1",
+    "input": [
+      4
+    ],
+    "expect": {
+      "o": [
+        [
+          4,
+          null,
+          [
+            null,
+            null,
+            null,
+            1
+          ]
+        ]
+      ]
+    },
+    "source": "tests/jq.test:1282"
+  },
+  {
+    "id": "L30-assign.ex10",
+    "leaf": "L30-assign",
+    "needs": [
+      "L04-basics",
+      "L06-access",
+      "L30-assign"
+    ],
+    "filter": ".foo[2].bar = 1",
+    "input": {
+      "foo": [
+        11
+      ],
+      "bar": 42
+    },
+    "expect": {
+      "o": [
+        {
+          "foo": [
+            11,
+            null,
+            {
+              "bar": 1
+            }
+          ],
+          "bar": 42
+        }
+      ]
+    },
+    "source": "tests/jq.test:1286"
+  },
+  {
+    "id": "L30-assign.ex11",
+    "leaf": "L30-assign",
+    "needs": [
+      "L04-basics",
+      "L06-access",
+      "L07-iterate",
+      "L11-compare",
+      "L12-call",
+      "L15-try",
+      "L20-map-select",
+      "L30-assign"
+    ],
+    "filter": "try ((map(select(.a == 1))[].b) = 10) catch .",
+    "input": [
+      {
+        "a": 0
+      },
+      {
+        "a": 1
+      }
+    ],
+    "expect": {
+      "o": [
+        "Invalid path expression near attempt to iterate through [{\"a\":1}]"
+      ]
+    },
+    "source": "tests/jq.test:1290"
+  },
+  {
+    "id": "L30-assign.ex12",
+    "leaf": "L30-assign",
+    "needs": [
+      "L04-basics",
+      "L06-access",
+      "L12-call",
+      "L16-def",
+      "L30-assign"
+    ],
+    "filter": "def x: .[1,2]; x=10",
+    "input": [
+      0,
+      1,
+      2
+    ],
+    "expect": {
+      "o": [
+        [
+          0,
+          10,
+          10
+        ]
+      ]
+    },
+    "source": "tests/jq.test:1298"
+  },
+  {
+    "id": "L30-assign.ex13",
+    "leaf": "L30-assign",
+    "needs": [
+      "L04-basics",
+      "L06-access",
+      "L07-iterate",
+      "L30-assign"
+    ],
+    "filter": ".[] | .error = \"no, it's OK\"",
+    "input": [
+      {
+        "error": true
+      }
+    ],
+    "expect": {
+      "o": [
+        {
+          "error": "no, it's OK"
+        }
+      ]
+    },
+    "source": "tests/jq.test:1705"
+  },
+  {
+    "id": "L30-assign.ex14",
+    "leaf": "L30-assign",
+    "needs": [
+      "L04-basics",
+      "L06-access",
+      "L08-collections",
+      "L15-try",
+      "L30-assign"
+    ],
+    "filter": "(.[{}] = 0)?",
+    "input": null,
+    "expect": {
+      "o": []
+    },
+    "source": "tests/jq.test:2086"
+  },
+  {
+    "id": "L30-assign.ex15",
+    "leaf": "L30-assign",
+    "needs": [
+      "L04-basics",
+      "L05-vars",
+      "L06-access",
+      "L30-assign"
+    ],
+    "filter": "(.a as $x | .b) = \"b\"",
+    "input": {
+      "a": null,
+      "b": null
+    },
+    "expect": {
+      "o": [
+        {
+          "a": null,
+          "b": "b"
+        }
+      ]
+    },
+    "source": "tests/jq.test:2130"
+  },
+  {
+    "id": "L30-assign.ex16",
+    "leaf": "L30-assign",
+    "needs": [
+      "L04-basics",
+      "L06-access",
+      "L15-try",
+      "L30-assign"
+    ],
+    "filter": "try (\"foobar\" | .[1.5:3.5] = \"xyz\") catch .",
+    "input": null,
+    "expect": {
+      "o": [
+        "Cannot update string slices"
+      ]
+    },
+    "source": "tests/jq.test:2479"
+  }
+]

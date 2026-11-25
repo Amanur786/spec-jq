@@ -1,0 +1,101 @@
+[
+  {
+    "id": "L32-recurse.ex1",
+    "leaf": "L32-recurse",
+    "needs": [
+      "L04-basics",
+      "L08-collections",
+      "L32-recurse"
+    ],
+    "filter": "[..]",
+    "input": [
+      1,
+      [
+        [
+          2
+        ]
+      ],
+      {
+        "a": [
+          1
+        ]
+      }
+    ],
+    "expect": {
+      "o": [
+        [
+          [
+            1,
+            [
+              [
+                2
+              ]
+            ],
+            {
+              "a": [
+                1
+              ]
+            }
+          ],
+          1,
+          [
+            [
+              2
+            ]
+          ],
+          [
+            2
+          ],
+          2,
+          {
+            "a": [
+              1
+            ]
+          },
+          [
+            1
+          ],
+          1
+        ]
+      ]
+    },
+    "source": "tests/jq.test:187"
+  },
+  {
+    "id": "L32-recurse.ex2",
+    "leaf": "L32-recurse",
+    "needs": [
+      "L04-basics",
+      "L06-access",
+      "L11-compare",
+      "L12-call",
+      "L13-logic",
+      "L18-type-length",
+      "L19-keys-has",
+      "L20-map-select",
+      "L29-update",
+      "L32-recurse"
+    ],
+    "filter": "(.. | select(type == \"object\" and has(\"b\") and (.b | type) == \"array\")|.b) |= .[0]",
+    "input": {
+      "a": {
+        "b": [
+          1,
+          {
+            "b": 3
+          }
+        ]
+      }
+    },
+    "expect": {
+      "o": [
+        {
+          "a": {
+            "b": 1
+          }
+        }
+      ]
+    },
+    "source": "tests/jq.test:2135"
+  }
+]

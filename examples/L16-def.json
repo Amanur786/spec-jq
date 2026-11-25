@@ -1,0 +1,275 @@
+[
+  {
+    "id": "L16-def.ex1",
+    "leaf": "L16-def",
+    "needs": [
+      "L04-basics",
+      "L12-call",
+      "L16-def"
+    ],
+    "filter": "def f: (1000,2000); f",
+    "input": 123412345,
+    "expect": {
+      "o": [
+        1000,
+        2000
+      ]
+    },
+    "source": "tests/jq.test:789"
+  },
+  {
+    "id": "L16-def.ex2",
+    "leaf": "L16-def",
+    "needs": [
+      "L04-basics",
+      "L06-access",
+      "L08-collections",
+      "L09-additive",
+      "L12-call",
+      "L16-def"
+    ],
+    "filter": "def f(a;b;c;d;e;f): [a+1,b,c,d,e,f]; f(.[0];.[1];.[0];.[0];.[0];.[0])",
+    "input": [
+      1,
+      2
+    ],
+    "expect": {
+      "o": [
+        [
+          2,
+          2,
+          1,
+          1,
+          1,
+          1
+        ]
+      ]
+    },
+    "source": "tests/jq.test:794"
+  },
+  {
+    "id": "L16-def.ex3",
+    "leaf": "L16-def",
+    "needs": [
+      "L04-basics",
+      "L08-collections",
+      "L09-additive",
+      "L12-call",
+      "L16-def"
+    ],
+    "filter": "def f: 1; def g: f, def f: 2; def g: 3; f, def f: g; f, g; def f: 4; [f, def f: g; def g: 5; f, g]+[f,g]",
+    "input": null,
+    "expect": {
+      "o": [
+        [
+          4,
+          1,
+          2,
+          3,
+          3,
+          5,
+          4,
+          1,
+          2,
+          3,
+          3
+        ]
+      ]
+    },
+    "source": "tests/jq.test:798"
+  },
+  {
+    "id": "L16-def.ex4",
+    "leaf": "L16-def",
+    "needs": [
+      "L04-basics",
+      "L12-call",
+      "L16-def"
+    ],
+    "filter": "def a: 0; . | a",
+    "input": null,
+    "expect": {
+      "o": [
+        0
+      ]
+    },
+    "source": "tests/jq.test:803"
+  },
+  {
+    "id": "L16-def.ex5",
+    "leaf": "L16-def",
+    "needs": [
+      "L04-basics",
+      "L06-access",
+      "L08-collections",
+      "L12-call",
+      "L16-def"
+    ],
+    "filter": "def f(a;b;c;d;e;f;g;h;i;j): [j,i,h,g,f,e,d,c,b,a]; f(.[0];.[1];.[2];.[3];.[4];.[5];.[6];.[7];.[8];.[9])",
+    "input": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9
+    ],
+    "expect": {
+      "o": [
+        [
+          9,
+          8,
+          7,
+          6,
+          5,
+          4,
+          3,
+          2,
+          1,
+          0
+        ]
+      ]
+    },
+    "source": "tests/jq.test:808"
+  },
+  {
+    "id": "L16-def.ex6",
+    "leaf": "L16-def",
+    "needs": [
+      "L04-basics",
+      "L08-collections",
+      "L09-additive",
+      "L12-call",
+      "L16-def"
+    ],
+    "filter": "def f(x): x | x; f([.], . + [42])",
+    "input": [
+      1,
+      2,
+      3
+    ],
+    "expect": {
+      "o": [
+        [
+          [
+            [
+              1,
+              2,
+              3
+            ]
+          ]
+        ],
+        [
+          [
+            1,
+            2,
+            3
+          ],
+          42
+        ],
+        [
+          [
+            1,
+            2,
+            3,
+            42
+          ]
+        ],
+        [
+          1,
+          2,
+          3,
+          42,
+          42
+        ]
+      ]
+    },
+    "source": "tests/jq.test:860"
+  },
+  {
+    "id": "L16-def.ex7",
+    "leaf": "L16-def",
+    "needs": [
+      "L04-basics",
+      "L08-collections",
+      "L09-additive",
+      "L12-call",
+      "L16-def"
+    ],
+    "filter": "def f: .+1; def g: f; def f: .+100; def f(a):a+.+11; [(g|f(20)), f]",
+    "input": 1,
+    "expect": {
+      "o": [
+        [
+          33,
+          101
+        ]
+      ]
+    },
+    "source": "tests/jq.test:868"
+  },
+  {
+    "id": "L16-def.ex8",
+    "leaf": "L16-def",
+    "needs": [
+      "L04-basics",
+      "L05-vars",
+      "L07-iterate",
+      "L08-collections",
+      "L09-additive",
+      "L10-multiplicative",
+      "L11-compare",
+      "L12-call",
+      "L16-def"
+    ],
+    "filter": "def x(a;b): a as $a | b as $b | $a + $b; def y($a;$b): $a + $b; def check(a;b): [x(a;b)] == [y(a;b)]; check(.[];.[]*2)",
+    "input": [
+      1,
+      2,
+      3
+    ],
+    "expect": {
+      "o": [
+        true
+      ]
+    },
+    "source": "tests/jq.test:878"
+  },
+  {
+    "id": "L16-def.ex9",
+    "leaf": "L16-def",
+    "needs": [
+      "L04-basics",
+      "L07-iterate",
+      "L08-collections",
+      "L09-additive",
+      "L10-multiplicative",
+      "L11-compare",
+      "L12-call",
+      "L14-if",
+      "L16-def"
+    ],
+    "filter": "def fac: if . == 1 then 1 else . * (. - 1 | fac) end; [.[] | fac]",
+    "input": [
+      1,
+      2,
+      3,
+      4
+    ],
+    "expect": {
+      "o": [
+        [
+          1,
+          2,
+          6,
+          24
+        ]
+      ]
+    },
+    "source": "tests/jq.test:889"
+  }
+]

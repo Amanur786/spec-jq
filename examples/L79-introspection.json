@@ -1,0 +1,85 @@
+[
+  {
+    "id": "L79-introspection.ex1",
+    "leaf": "L79-introspection",
+    "needs": [
+      "L04-basics",
+      "L11-compare",
+      "L12-call",
+      "L18-type-length",
+      "L79-introspection"
+    ],
+    "filter": "builtins|length > 10",
+    "input": null,
+    "expect": {
+      "o": [
+        true
+      ]
+    },
+    "source": "tests/jq.test:2157"
+  },
+  {
+    "id": "L79-introspection.ex2",
+    "leaf": "L79-introspection",
+    "needs": [
+      "L04-basics",
+      "L06-access",
+      "L07-iterate",
+      "L10-multiplicative",
+      "L12-call",
+      "L78-sql",
+      "L79-introspection"
+    ],
+    "filter": "\"-1\"|IN(builtins[] / \"/\"|.[1])",
+    "input": null,
+    "expect": {
+      "o": [
+        false
+      ]
+    },
+    "source": "tests/jq.test:2161"
+  },
+  {
+    "id": "L79-introspection.ex3",
+    "leaf": "L79-introspection",
+    "needs": [
+      "L04-basics",
+      "L06-access",
+      "L07-iterate",
+      "L10-multiplicative",
+      "L11-compare",
+      "L12-call",
+      "L33-add-any-all",
+      "L48-convert",
+      "L79-introspection"
+    ],
+    "filter": "all(builtins[] / \"/\"; .[1]|tonumber >= 0)",
+    "input": null,
+    "expect": {
+      "o": [
+        true
+      ]
+    },
+    "source": "tests/jq.test:2165"
+  },
+  {
+    "id": "L79-introspection.ex4",
+    "leaf": "L79-introspection",
+    "needs": [
+      "L04-basics",
+      "L06-access",
+      "L11-compare",
+      "L12-call",
+      "L33-add-any-all",
+      "L79-introspection"
+    ],
+    "filter": "builtins|any(.[:1] == \"_\")",
+    "input": null,
+    "expect": {
+      "o": [
+        false
+      ]
+    },
+    "source": "tests/jq.test:2169"
+  }
+]

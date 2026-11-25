@@ -1,0 +1,272 @@
+[
+  {
+    "id": "L36-first-last.ex1",
+    "leaf": "L36-first-last",
+    "needs": [
+      "L04-basics",
+      "L12-call",
+      "L15-try",
+      "L36-first-last"
+    ],
+    "filter": "nth(1; 0,1,error(\"foo\"))",
+    "input": null,
+    "expect": {
+      "o": [
+        1
+      ]
+    },
+    "source": "tests/jq.test:393"
+  },
+  {
+    "id": "L36-first-last.ex2",
+    "leaf": "L36-first-last",
+    "needs": [
+      "L04-basics",
+      "L08-collections",
+      "L12-call",
+      "L34-range",
+      "L36-first-last"
+    ],
+    "filter": "[first(range(.)), last(range(.))]",
+    "input": 10,
+    "expect": {
+      "o": [
+        [
+          0,
+          9
+        ]
+      ]
+    },
+    "source": "tests/jq.test:397"
+  },
+  {
+    "id": "L36-first-last.ex3",
+    "leaf": "L36-first-last",
+    "needs": [
+      "L04-basics",
+      "L08-collections",
+      "L12-call",
+      "L34-range",
+      "L36-first-last"
+    ],
+    "filter": "[first(range(.)), last(range(.))]",
+    "input": 0,
+    "expect": {
+      "o": [
+        []
+      ]
+    },
+    "source": "tests/jq.test:401"
+  },
+  {
+    "id": "L36-first-last.ex4",
+    "leaf": "L36-first-last",
+    "needs": [
+      "L04-basics",
+      "L08-collections",
+      "L09-additive",
+      "L12-call",
+      "L15-try",
+      "L34-range",
+      "L36-first-last"
+    ],
+    "filter": "[nth(0,5,9,10,15; range(.)), try nth(-1; range(.)) catch .]",
+    "input": 10,
+    "expect": {
+      "o": [
+        [
+          0,
+          5,
+          9,
+          "nth doesn't support negative indices"
+        ]
+      ]
+    },
+    "source": "tests/jq.test:405"
+  },
+  {
+    "id": "L36-first-last.ex5",
+    "leaf": "L36-first-last",
+    "needs": [
+      "L04-basics",
+      "L12-call",
+      "L15-try",
+      "L36-first-last"
+    ],
+    "filter": "first(1,error(\"foo\"))",
+    "input": null,
+    "expect": {
+      "o": [
+        1
+      ]
+    },
+    "source": "tests/jq.test:410"
+  },
+  {
+    "id": "L36-first-last.ex6",
+    "leaf": "L36-first-last",
+    "needs": [
+      "L04-basics",
+      "L08-collections",
+      "L09-additive",
+      "L12-call",
+      "L34-range",
+      "L36-first-last"
+    ],
+    "filter": "[nth(5,7; range(9;0;-1))]",
+    "input": null,
+    "expect": {
+      "o": [
+        [
+          4,
+          2
+        ]
+      ]
+    },
+    "source": "tests/jq.test:425"
+  },
+  {
+    "id": "L36-first-last.ex7",
+    "leaf": "L36-first-last",
+    "needs": [
+      "L04-basics",
+      "L12-call",
+      "L28-setpath-del",
+      "L36-first-last"
+    ],
+    "filter": "pick(first)",
+    "input": [
+      1,
+      2
+    ],
+    "expect": {
+      "o": [
+        [
+          1
+        ]
+      ]
+    },
+    "source": "tests/jq.test:1205"
+  },
+  {
+    "id": "L36-first-last.ex8",
+    "leaf": "L36-first-last",
+    "needs": [
+      "L04-basics",
+      "L12-call",
+      "L28-setpath-del",
+      "L36-first-last"
+    ],
+    "filter": "pick(first|first)",
+    "input": [
+      [
+        10,
+        20
+      ],
+      30
+    ],
+    "expect": {
+      "o": [
+        [
+          [
+            10
+          ]
+        ]
+      ]
+    },
+    "source": "tests/jq.test:1209"
+  },
+  {
+    "id": "L36-first-last.ex9",
+    "leaf": "L36-first-last",
+    "needs": [
+      "L04-basics",
+      "L12-call",
+      "L15-try",
+      "L28-setpath-del",
+      "L36-first-last"
+    ],
+    "filter": "try pick(last) catch .",
+    "input": [
+      1,
+      2
+    ],
+    "expect": {
+      "o": [
+        "Out of bounds negative array index"
+      ]
+    },
+    "source": "tests/jq.test:1214"
+  },
+  {
+    "id": "L36-first-last.ex10",
+    "leaf": "L36-first-last",
+    "needs": [
+      "L04-basics",
+      "L12-call",
+      "L36-first-last"
+    ],
+    "filter": "isempty(empty)",
+    "input": null,
+    "expect": {
+      "o": [
+        true
+      ]
+    },
+    "source": "tests/jq.test:2139"
+  },
+  {
+    "id": "L36-first-last.ex11",
+    "leaf": "L36-first-last",
+    "needs": [
+      "L04-basics",
+      "L12-call",
+      "L34-range",
+      "L36-first-last"
+    ],
+    "filter": "isempty(range(3))",
+    "input": null,
+    "expect": {
+      "o": [
+        false
+      ]
+    },
+    "source": "tests/jq.test:2143"
+  },
+  {
+    "id": "L36-first-last.ex12",
+    "leaf": "L36-first-last",
+    "needs": [
+      "L04-basics",
+      "L12-call",
+      "L15-try",
+      "L36-first-last"
+    ],
+    "filter": "isempty(1,error(\"foo\"))",
+    "input": null,
+    "expect": {
+      "o": [
+        false
+      ]
+    },
+    "source": "tests/jq.test:2147"
+  },
+  {
+    "id": "L36-first-last.ex13",
+    "leaf": "L36-first-last",
+    "needs": [
+      "L04-basics",
+      "L12-call",
+      "L15-try",
+      "L36-first-last"
+    ],
+    "filter": "first(.?,.?)",
+    "input": null,
+    "expect": {
+      "o": [
+        null
+      ]
+    },
+    "source": "tests/jq.test:2372"
+  }
+]

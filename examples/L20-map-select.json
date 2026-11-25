@@ -1,0 +1,405 @@
+[
+  {
+    "id": "L20-map-select.ex1",
+    "leaf": "L20-map-select",
+    "needs": [
+      "L04-basics",
+      "L06-access",
+      "L07-iterate",
+      "L12-call",
+      "L15-try",
+      "L20-map-select"
+    ],
+    "filter": "map(try .a[] catch ., try .a.[] catch ., .a[]?, .a.[]?)",
+    "input": [
+      {
+        "a": [
+          1,
+          2
+        ]
+      },
+      {
+        "a": 123
+      }
+    ],
+    "expect": {
+      "o": [
+        [
+          1,
+          2,
+          1,
+          2,
+          1,
+          2,
+          1,
+          2,
+          "Cannot iterate over number (123)",
+          "Cannot iterate over number (123)"
+        ]
+      ]
+    },
+    "source": "tests/jq.test:200"
+  },
+  {
+    "id": "L20-map-select.ex2",
+    "leaf": "L20-map-select",
+    "needs": [
+      "L04-basics",
+      "L12-call",
+      "L19-keys-has",
+      "L20-map-select"
+    ],
+    "filter": "map(keys)",
+    "input": [
+      {},
+      {
+        "abcd": 1,
+        "abc": 2,
+        "abcde": 3
+      },
+      {
+        "x": 1,
+        "z": 3,
+        "y": 2
+      }
+    ],
+    "expect": {
+      "o": [
+        [
+          [],
+          [
+            "abc",
+            "abcd",
+            "abcde"
+          ],
+          [
+            "x",
+            "y",
+            "z"
+          ]
+        ]
+      ]
+    },
+    "source": "tests/jq.test:750"
+  },
+  {
+    "id": "L20-map-select.ex3",
+    "leaf": "L20-map-select",
+    "needs": [
+      "L04-basics",
+      "L12-call",
+      "L19-keys-has",
+      "L20-map-select"
+    ],
+    "filter": "map(has(\"foo\"))",
+    "input": [
+      {
+        "foo": 42
+      },
+      {}
+    ],
+    "expect": {
+      "o": [
+        [
+          true,
+          false
+        ]
+      ]
+    },
+    "source": "tests/jq.test:1725"
+  },
+  {
+    "id": "L20-map-select.ex4",
+    "leaf": "L20-map-select",
+    "needs": [
+      "L04-basics",
+      "L12-call",
+      "L19-keys-has",
+      "L20-map-select"
+    ],
+    "filter": "map(has(2))",
+    "input": [
+      [
+        0,
+        1
+      ],
+      [
+        "a",
+        "b",
+        "c"
+      ]
+    ],
+    "expect": {
+      "o": [
+        [
+          false,
+          true
+        ]
+      ]
+    },
+    "source": "tests/jq.test:1729"
+  },
+  {
+    "id": "L20-map-select.ex5",
+    "leaf": "L20-map-select",
+    "needs": [
+      "L04-basics",
+      "L07-iterate",
+      "L08-collections",
+      "L12-call",
+      "L20-map-select"
+    ],
+    "filter": "[.[]|arrays]",
+    "input": [
+      1,
+      2,
+      "foo",
+      [],
+      [
+        3,
+        []
+      ],
+      {},
+      true,
+      false,
+      null
+    ],
+    "expect": {
+      "o": [
+        [
+          [],
+          [
+            3,
+            []
+          ]
+        ]
+      ]
+    },
+    "source": "tests/jq.test:1767"
+  },
+  {
+    "id": "L20-map-select.ex6",
+    "leaf": "L20-map-select",
+    "needs": [
+      "L04-basics",
+      "L07-iterate",
+      "L08-collections",
+      "L12-call",
+      "L20-map-select"
+    ],
+    "filter": "[.[]|objects]",
+    "input": [
+      1,
+      2,
+      "foo",
+      [],
+      [
+        3,
+        []
+      ],
+      {},
+      true,
+      false,
+      null
+    ],
+    "expect": {
+      "o": [
+        [
+          {}
+        ]
+      ]
+    },
+    "source": "tests/jq.test:1771"
+  },
+  {
+    "id": "L20-map-select.ex7",
+    "leaf": "L20-map-select",
+    "needs": [
+      "L04-basics",
+      "L07-iterate",
+      "L08-collections",
+      "L12-call",
+      "L20-map-select"
+    ],
+    "filter": "[.[]|iterables]",
+    "input": [
+      1,
+      2,
+      "foo",
+      [],
+      [
+        3,
+        []
+      ],
+      {},
+      true,
+      false,
+      null
+    ],
+    "expect": {
+      "o": [
+        [
+          [],
+          [
+            3,
+            []
+          ],
+          {}
+        ]
+      ]
+    },
+    "source": "tests/jq.test:1775"
+  },
+  {
+    "id": "L20-map-select.ex8",
+    "leaf": "L20-map-select",
+    "needs": [
+      "L04-basics",
+      "L07-iterate",
+      "L08-collections",
+      "L12-call",
+      "L20-map-select"
+    ],
+    "filter": "[.[]|scalars]",
+    "input": [
+      1,
+      2,
+      "foo",
+      [],
+      [
+        3,
+        []
+      ],
+      {},
+      true,
+      false,
+      null
+    ],
+    "expect": {
+      "o": [
+        [
+          1,
+          2,
+          "foo",
+          true,
+          false,
+          null
+        ]
+      ]
+    },
+    "source": "tests/jq.test:1779"
+  },
+  {
+    "id": "L20-map-select.ex9",
+    "leaf": "L20-map-select",
+    "needs": [
+      "L04-basics",
+      "L07-iterate",
+      "L08-collections",
+      "L12-call",
+      "L20-map-select"
+    ],
+    "filter": "[.[]|values]",
+    "input": [
+      1,
+      2,
+      "foo",
+      [],
+      [
+        3,
+        []
+      ],
+      {},
+      true,
+      false,
+      null
+    ],
+    "expect": {
+      "o": [
+        [
+          1,
+          2,
+          "foo",
+          [],
+          [
+            3,
+            []
+          ],
+          {},
+          true,
+          false
+        ]
+      ]
+    },
+    "source": "tests/jq.test:1783"
+  },
+  {
+    "id": "L20-map-select.ex10",
+    "leaf": "L20-map-select",
+    "needs": [
+      "L04-basics",
+      "L07-iterate",
+      "L08-collections",
+      "L12-call",
+      "L20-map-select"
+    ],
+    "filter": "[.[]|booleans]",
+    "input": [
+      1,
+      2,
+      "foo",
+      [],
+      [
+        3,
+        []
+      ],
+      {},
+      true,
+      false,
+      null
+    ],
+    "expect": {
+      "o": [
+        [
+          true,
+          false
+        ]
+      ]
+    },
+    "source": "tests/jq.test:1787"
+  },
+  {
+    "id": "L20-map-select.ex11",
+    "leaf": "L20-map-select",
+    "needs": [
+      "L04-basics",
+      "L07-iterate",
+      "L08-collections",
+      "L12-call",
+      "L20-map-select"
+    ],
+    "filter": "[.[]|nulls]",
+    "input": [
+      1,
+      2,
+      "foo",
+      [],
+      [
+        3,
+        []
+      ],
+      {},
+      true,
+      false,
+      null
+    ],
+    "expect": {
+      "o": [
+        [
+          null
+        ]
+      ]
+    },
+    "source": "tests/jq.test:1791"
+  }
+]

@@ -1,0 +1,158 @@
+[
+  {
+    "id": "L11-compare.ex1",
+    "leaf": "L11-compare",
+    "needs": [
+      "L04-basics",
+      "L08-collections",
+      "L11-compare"
+    ],
+    "filter": "[10 > 0, 10 > 10, 10 > 20, 10 < 0, 10 < 10, 10 < 20]",
+    "input": {},
+    "expect": {
+      "o": [
+        [
+          true,
+          false,
+          false,
+          false,
+          false,
+          true
+        ]
+      ]
+    },
+    "source": "tests/jq.test:1390"
+  },
+  {
+    "id": "L11-compare.ex2",
+    "leaf": "L11-compare",
+    "needs": [
+      "L04-basics",
+      "L08-collections",
+      "L11-compare"
+    ],
+    "filter": "[10 >= 0, 10 >= 10, 10 >= 20, 10 <= 0, 10 <= 10, 10 <= 20]",
+    "input": {},
+    "expect": {
+      "o": [
+        [
+          true,
+          true,
+          false,
+          false,
+          true,
+          true
+        ]
+      ]
+    },
+    "source": "tests/jq.test:1394"
+  },
+  {
+    "id": "L11-compare.ex3",
+    "leaf": "L11-compare",
+    "needs": [
+      "L04-basics",
+      "L08-collections",
+      "L11-compare"
+    ],
+    "filter": "[ 10 == 10, 10 != 10, 10 != 11, 10 == 11]",
+    "input": {},
+    "expect": {
+      "o": [
+        [
+          true,
+          false,
+          true,
+          false
+        ]
+      ]
+    },
+    "source": "tests/jq.test:1399"
+  },
+  {
+    "id": "L11-compare.ex4",
+    "leaf": "L11-compare",
+    "needs": [
+      "L04-basics",
+      "L08-collections",
+      "L11-compare"
+    ],
+    "filter": "[\"hello\" == \"hello\", \"hello\" != \"hello\", \"hello\" == \"world\", \"hello\" != \"world\" ]",
+    "input": {},
+    "expect": {
+      "o": [
+        [
+          true,
+          false,
+          false,
+          true
+        ]
+      ]
+    },
+    "source": "tests/jq.test:1403"
+  },
+  {
+    "id": "L11-compare.ex5",
+    "leaf": "L11-compare",
+    "needs": [
+      "L04-basics",
+      "L08-collections",
+      "L11-compare"
+    ],
+    "filter": "[[1,2,3] == [1,2,3], [1,2,3] != [1,2,3], [1,2,3] == [4,5,6], [1,2,3] != [4,5,6]]",
+    "input": {},
+    "expect": {
+      "o": [
+        [
+          true,
+          false,
+          false,
+          true
+        ]
+      ]
+    },
+    "source": "tests/jq.test:1407"
+  },
+  {
+    "id": "L11-compare.ex6",
+    "leaf": "L11-compare",
+    "needs": [
+      "L04-basics",
+      "L08-collections",
+      "L11-compare"
+    ],
+    "filter": "[{\"foo\":42} == {\"foo\":42},{\"foo\":42} != {\"foo\":42}, {\"foo\":42} != {\"bar\":42}, {\"foo\":42} == {\"bar\":42}]",
+    "input": {},
+    "expect": {
+      "o": [
+        [
+          true,
+          false,
+          true,
+          false
+        ]
+      ]
+    },
+    "source": "tests/jq.test:1411"
+  },
+  {
+    "id": "L11-compare.ex7",
+    "leaf": "L11-compare",
+    "needs": [
+      "L04-basics",
+      "L08-collections",
+      "L11-compare"
+    ],
+    "filter": "[{\"foo\":[1,2,{\"bar\":18},\"world\"]} == {\"foo\":[1,2,{\"bar\":18},\"world\"]},{\"foo\":[1,2,{\"bar\":18},\"world\"]} == {\"foo\":[1,2,{\"bar\":19},\"world\"]}]",
+    "input": {},
+    "expect": {
+      "o": [
+        [
+          true,
+          false
+        ]
+      ]
+    },
+    "source": "tests/jq.test:1416"
+  }
+]

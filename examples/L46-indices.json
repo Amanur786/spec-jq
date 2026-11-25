@@ -1,0 +1,147 @@
+[
+  {
+    "id": "L46-indices.ex1",
+    "leaf": "L46-indices",
+    "needs": [
+      "L04-basics",
+      "L12-call",
+      "L46-indices"
+    ],
+    "filter": "indices(1)",
+    "input": [
+      0,
+      1,
+      1,
+      2,
+      3,
+      4,
+      1,
+      5
+    ],
+    "expect": {
+      "o": [
+        [
+          1,
+          2,
+          6
+        ]
+      ]
+    },
+    "source": "tests/jq.test:1581"
+  },
+  {
+    "id": "L46-indices.ex2",
+    "leaf": "L46-indices",
+    "needs": [
+      "L04-basics",
+      "L08-collections",
+      "L12-call",
+      "L46-indices"
+    ],
+    "filter": "indices([1,2])",
+    "input": [
+      0,
+      1,
+      2,
+      3,
+      1,
+      4,
+      2,
+      5,
+      1,
+      2,
+      6,
+      7
+    ],
+    "expect": {
+      "o": [
+        [
+          1,
+          8
+        ]
+      ]
+    },
+    "source": "tests/jq.test:1585"
+  },
+  {
+    "id": "L46-indices.ex3",
+    "leaf": "L46-indices",
+    "needs": [
+      "L04-basics",
+      "L08-collections",
+      "L12-call",
+      "L46-indices"
+    ],
+    "filter": "indices([1,2])",
+    "input": [
+      1
+    ],
+    "expect": {
+      "o": [
+        []
+      ]
+    },
+    "source": "tests/jq.test:1589"
+  },
+  {
+    "id": "L46-indices.ex4",
+    "leaf": "L46-indices",
+    "needs": [
+      "L04-basics",
+      "L12-call",
+      "L46-indices"
+    ],
+    "filter": "indices(\", \")",
+    "input": "a,b, cd,e, fgh, ijkl",
+    "expect": {
+      "o": [
+        [
+          3,
+          9,
+          14
+        ]
+      ]
+    },
+    "source": "tests/jq.test:1593"
+  },
+  {
+    "id": "L46-indices.ex5",
+    "leaf": "L46-indices",
+    "needs": [
+      "L04-basics",
+      "L12-call",
+      "L46-indices"
+    ],
+    "filter": "indices(\"o\")",
+    "input": "🇬🇧oo",
+    "expect": {
+      "o": [
+        [
+          2,
+          3
+        ]
+      ]
+    },
+    "source": "tests/jq.test:1605"
+  },
+  {
+    "id": "L46-indices.ex6",
+    "leaf": "L46-indices",
+    "needs": [
+      "L04-basics",
+      "L12-call",
+      "L46-indices"
+    ],
+    "filter": "indices(\"o\")",
+    "input": "ƒoo",
+    "expect": {
+      "o": [
+        [
+          1,
+          2
+        ]
+      ]
+    },
+    "source": "tests/jq.test:1609"
+  }
+]

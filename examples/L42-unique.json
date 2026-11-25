@@ -1,0 +1,72 @@
+[
+  {
+    "id": "L42-unique.ex1",
+    "leaf": "L42-unique",
+    "needs": [
+      "L04-basics",
+      "L12-call",
+      "L42-unique"
+    ],
+    "filter": "unique",
+    "input": [
+      1,
+      2,
+      5,
+      3,
+      5,
+      3,
+      1,
+      3
+    ],
+    "expect": {
+      "o": [
+        [
+          1,
+          2,
+          3,
+          5
+        ]
+      ]
+    },
+    "source": "tests/jq.test:1685"
+  },
+  {
+    "id": "L42-unique.ex2",
+    "leaf": "L42-unique",
+    "needs": [
+      "L04-basics",
+      "L12-call",
+      "L42-unique"
+    ],
+    "filter": "unique",
+    "input": [],
+    "expect": {
+      "o": [
+        []
+      ]
+    },
+    "source": "tests/jq.test:1689"
+  },
+  {
+    "id": "L42-unique.ex3",
+    "leaf": "L42-unique",
+    "needs": [
+      "L04-basics",
+      "L05-vars",
+      "L08-collections",
+      "L12-call",
+      "L15-try",
+      "L17-reduce",
+      "L34-range",
+      "L42-unique"
+    ],
+    "filter": "try ((reduce range(10001) as $_ ([]; [.])) as $x | [$x, $x] | unique) catch .",
+    "input": null,
+    "expect": {
+      "o": [
+        "Comparison too deep"
+      ]
+    },
+    "source": "tests/jq.test:2625"
+  }
+]

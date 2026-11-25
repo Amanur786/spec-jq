@@ -1,0 +1,70 @@
+[
+  {
+    "id": "L38-entries.ex1",
+    "leaf": "L38-entries",
+    "needs": [
+      "L04-basics",
+      "L12-call",
+      "L38-entries"
+    ],
+    "filter": "to_entries",
+    "input": {
+      "a": 1,
+      "b": 2
+    },
+    "expect": {
+      "o": [
+        [
+          {
+            "key": "a",
+            "value": 1
+          },
+          {
+            "key": "b",
+            "value": 2
+          }
+        ]
+      ]
+    },
+    "source": "tests/jq.test:1713"
+  },
+  {
+    "id": "L38-entries.ex2",
+    "leaf": "L38-entries",
+    "needs": [
+      "L04-basics",
+      "L12-call",
+      "L38-entries"
+    ],
+    "filter": "from_entries",
+    "input": [
+      {
+        "key": "a",
+        "value": 1
+      },
+      {
+        "Key": "b",
+        "Value": 2
+      },
+      {
+        "name": "c",
+        "value": 3
+      },
+      {
+        "Name": "d",
+        "Value": 4
+      }
+    ],
+    "expect": {
+      "o": [
+        {
+          "a": 1,
+          "b": 2,
+          "c": 3,
+          "d": 4
+        }
+      ]
+    },
+    "source": "tests/jq.test:1717"
+  }
+]

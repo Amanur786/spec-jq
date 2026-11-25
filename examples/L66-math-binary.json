@@ -1,0 +1,27 @@
+[
+  {
+    "id": "L66-math-binary.ex1",
+    "leaf": "L66-math-binary",
+    "needs": [
+      "L04-basics",
+      "L05-vars",
+      "L07-iterate",
+      "L08-collections",
+      "L09-additive",
+      "L11-compare",
+      "L12-call",
+      "L34-range",
+      "L64-math-rounding",
+      "L65-math-elementary",
+      "L66-math-binary"
+    ],
+    "filter": "[range(-52;52;1)] as $powers | [$powers[]|pow(2;.)|log2|round] == $powers",
+    "input": null,
+    "expect": {
+      "o": [
+        true
+      ]
+    },
+    "source": "tests/jq.test:2067"
+  }
+]

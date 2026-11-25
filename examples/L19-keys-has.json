@@ -1,0 +1,27 @@
+[
+  {
+    "id": "L19-keys-has.ex1",
+    "leaf": "L19-keys-has",
+    "needs": [
+      "L04-basics",
+      "L12-call",
+      "L19-keys-has"
+    ],
+    "filter": "keys",
+    "input": [
+      42,
+      3,
+      35
+    ],
+    "expect": {
+      "o": [
+        [
+          0,
+          1,
+          2
+        ]
+      ]
+    },
+    "source": "tests/jq.test:1737"
+  }
+]

@@ -1,0 +1,190 @@
+[
+  {
+    "id": "L78-sql.ex1",
+    "leaf": "L78-sql",
+    "needs": [
+      "L04-basics",
+      "L06-access",
+      "L08-collections",
+      "L12-call",
+      "L48-convert",
+      "L78-sql"
+    ],
+    "filter": "JOIN({\"0\":[0,\"abc\"],\"1\":[1,\"bcd\"],\"2\":[2,\"def\"],\"3\":[3,\"efg\"],\"4\":[4,\"fgh\"]}; .[0]|tostring)",
+    "input": [
+      [
+        5,
+        "foo"
+      ],
+      [
+        3,
+        "bar"
+      ],
+      [
+        1,
+        "foobar"
+      ]
+    ],
+    "expect": {
+      "o": [
+        [
+          [
+            [
+              5,
+              "foo"
+            ],
+            null
+          ],
+          [
+            [
+              3,
+              "bar"
+            ],
+            [
+              3,
+              "efg"
+            ]
+          ],
+          [
+            [
+              1,
+              "foobar"
+            ],
+            [
+              1,
+              "bcd"
+            ]
+          ]
+        ]
+      ]
+    },
+    "source": "tests/jq.test:2093"
+  },
+  {
+    "id": "L78-sql.ex2",
+    "leaf": "L78-sql",
+    "needs": [
+      "L04-basics",
+      "L12-call",
+      "L34-range",
+      "L78-sql"
+    ],
+    "filter": "range(5;10)|IN(range(10))",
+    "input": null,
+    "expect": {
+      "o": [
+        true,
+        true,
+        true,
+        true,
+        true
+      ]
+    },
+    "source": "tests/jq.test:2097"
+  },
+  {
+    "id": "L78-sql.ex3",
+    "leaf": "L78-sql",
+    "needs": [
+      "L04-basics",
+      "L12-call",
+      "L34-range",
+      "L78-sql"
+    ],
+    "filter": "range(5;13)|IN(range(0;10;3))",
+    "input": null,
+    "expect": {
+      "o": [
+        false,
+        true,
+        false,
+        false,
+        true,
+        false,
+        false,
+        false
+      ]
+    },
+    "source": "tests/jq.test:2105"
+  },
+  {
+    "id": "L78-sql.ex4",
+    "leaf": "L78-sql",
+    "needs": [
+      "L04-basics",
+      "L12-call",
+      "L34-range",
+      "L78-sql"
+    ],
+    "filter": "range(10;12)|IN(range(10))",
+    "input": null,
+    "expect": {
+      "o": [
+        false,
+        false
+      ]
+    },
+    "source": "tests/jq.test:2116"
+  },
+  {
+    "id": "L78-sql.ex5",
+    "leaf": "L78-sql",
+    "needs": [
+      "L04-basics",
+      "L12-call",
+      "L34-range",
+      "L78-sql"
+    ],
+    "filter": "IN(range(10;20); range(10))",
+    "input": null,
+    "expect": {
+      "o": [
+        false
+      ]
+    },
+    "source": "tests/jq.test:2121"
+  },
+  {
+    "id": "L78-sql.ex6",
+    "leaf": "L78-sql",
+    "needs": [
+      "L04-basics",
+      "L12-call",
+      "L34-range",
+      "L78-sql"
+    ],
+    "filter": "IN(range(5;20); range(10))",
+    "input": null,
+    "expect": {
+      "o": [
+        true
+      ]
+    },
+    "source": "tests/jq.test:2125"
+  },
+  {
+    "id": "L78-sql.ex7",
+    "leaf": "L78-sql",
+    "needs": [
+      "L04-basics",
+      "L08-collections",
+      "L12-call",
+      "L20-map-select",
+      "L56-walk",
+      "L78-sql"
+    ],
+    "filter": "walk(select(IN({}, []) | not))",
+    "input": {
+      "a": 1,
+      "b": []
+    },
+    "expect": {
+      "o": [
+        {
+          "a": 1
+        }
+      ]
+    },
+    "source": "tests/jq.test:2430"
+  }
+]

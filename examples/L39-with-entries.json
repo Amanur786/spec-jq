@@ -1,0 +1,28 @@
+[
+  {
+    "id": "L39-with-entries.ex1",
+    "leaf": "L39-with-entries",
+    "needs": [
+      "L04-basics",
+      "L06-access",
+      "L09-additive",
+      "L12-call",
+      "L29-update",
+      "L39-with-entries"
+    ],
+    "filter": "with_entries(.key |= \"KEY_\" + .)",
+    "input": {
+      "a": 1,
+      "b": 2
+    },
+    "expect": {
+      "o": [
+        {
+          "KEY_a": 1,
+          "KEY_b": 2
+        }
+      ]
+    },
+    "source": "tests/jq.test:1721"
+  }
+]

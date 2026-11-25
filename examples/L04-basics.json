@@ -1,0 +1,105 @@
+[
+  {
+    "id": "L04-basics.ex1",
+    "leaf": "L04-basics",
+    "needs": [
+      "L04-basics"
+    ],
+    "filter": "1",
+    "input": null,
+    "expect": {
+      "o": [
+        1
+      ]
+    },
+    "source": "tests/jq.test:20"
+  },
+  {
+    "id": "L04-basics.ex2",
+    "leaf": "L04-basics",
+    "needs": [
+      "L04-basics"
+    ],
+    "filter": "\"Aa\\r\\n\\t\\b\\f\\u03bc\"",
+    "input": null,
+    "expect": {
+      "o": [
+        "Aa\r\n\t\b\fμ"
+      ]
+    },
+    "source": "tests/jq.test:54"
+  },
+  {
+    "id": "L04-basics.ex3",
+    "leaf": "L04-basics",
+    "needs": [
+      "L04-basics"
+    ],
+    "filter": ".",
+    "input": "Aa\r\n\t\b\fμ",
+    "expect": {
+      "o": [
+        "Aa\r\n\t\b\fμ"
+      ]
+    },
+    "source": "tests/jq.test:58"
+  },
+  {
+    "id": "L04-basics.ex4",
+    "leaf": "L04-basics",
+    "needs": [
+      "L04-basics"
+    ],
+    "filter": "\"u\\vw\"",
+    "input": null,
+    "expect": {
+      "c": true
+    },
+    "source": "tests/jq.test:62"
+  },
+  {
+    "id": "L04-basics.ex5",
+    "leaf": "L04-basics",
+    "needs": [
+      "L04-basics"
+    ],
+    "filter": "1,1",
+    "input": [],
+    "expect": {
+      "o": [
+        1,
+        1
+      ]
+    },
+    "source": "tests/jq.test:243"
+  },
+  {
+    "id": "L04-basics.ex6",
+    "leaf": "L04-basics",
+    "needs": [
+      "L04-basics"
+    ],
+    "filter": "1,.",
+    "input": [],
+    "expect": {
+      "o": [
+        1,
+        []
+      ]
+    },
+    "source": "tests/jq.test:248"
+  },
+  {
+    "id": "L04-basics.ex7",
+    "leaf": "L04-basics",
+    "needs": [
+      "L04-basics"
+    ],
+    "filter": "}",
+    "input": null,
+    "expect": {
+      "c": true
+    },
+    "source": "tests/jq.test:2080"
+  }
+]

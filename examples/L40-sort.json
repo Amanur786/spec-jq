@@ -1,0 +1,127 @@
+[
+  {
+    "id": "L40-sort.ex1",
+    "leaf": "L40-sort",
+    "needs": [
+      "L04-basics",
+      "L12-call",
+      "L40-sort"
+    ],
+    "filter": "sort",
+    "input": [
+      42,
+      [
+        2,
+        5,
+        3,
+        11
+      ],
+      10,
+      {
+        "a": 42,
+        "b": 2
+      },
+      {
+        "a": 42
+      },
+      true,
+      2,
+      [
+        2,
+        6
+      ],
+      "hello",
+      null,
+      [
+        2,
+        5,
+        6
+      ],
+      {
+        "a": [],
+        "b": 1
+      },
+      "abc",
+      "ab",
+      [
+        3,
+        10
+      ],
+      {},
+      false,
+      "abcd",
+      null
+    ],
+    "expect": {
+      "o": [
+        [
+          null,
+          null,
+          false,
+          true,
+          2,
+          10,
+          42,
+          "ab",
+          "abc",
+          "abcd",
+          "hello",
+          [
+            2,
+            5,
+            3,
+            11
+          ],
+          [
+            2,
+            5,
+            6
+          ],
+          [
+            2,
+            6
+          ],
+          [
+            3,
+            10
+          ],
+          {},
+          {
+            "a": 42
+          },
+          {
+            "a": 42,
+            "b": 2
+          },
+          {
+            "a": [],
+            "b": 1
+          }
+        ]
+      ]
+    },
+    "source": "tests/jq.test:1673"
+  },
+  {
+    "id": "L40-sort.ex2",
+    "leaf": "L40-sort",
+    "needs": [
+      "L04-basics",
+      "L05-vars",
+      "L08-collections",
+      "L12-call",
+      "L15-try",
+      "L17-reduce",
+      "L34-range",
+      "L40-sort"
+    ],
+    "filter": "try ((reduce range(10001) as $_ ([]; [.])) as $x | [$x, $x] | sort) catch .",
+    "input": null,
+    "expect": {
+      "o": [
+        "Comparison too deep"
+      ]
+    },
+    "source": "tests/jq.test:2621"
+  }
+]

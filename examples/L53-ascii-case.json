@@ -1,0 +1,19 @@
+[
+  {
+    "id": "L53-ascii-case.ex1",
+    "leaf": "L53-ascii-case",
+    "needs": [
+      "L04-basics",
+      "L12-call",
+      "L53-ascii-case"
+    ],
+    "filter": "ascii_upcase",
+    "input": "useful but not for é",
+    "expect": {
+      "o": [
+        "USEFUL BUT NOT FOR é"
+      ]
+    },
+    "source": "tests/jq.test:1823"
+  }
+]

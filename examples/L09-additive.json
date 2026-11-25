@@ -1,0 +1,466 @@
+[
+  {
+    "id": "L09-additive.ex1",
+    "leaf": "L09-additive",
+    "needs": [
+      "L04-basics",
+      "L09-additive"
+    ],
+    "filter": "-1",
+    "input": null,
+    "expect": {
+      "o": [
+        -1
+      ]
+    },
+    "source": "tests/jq.test:25"
+  },
+  {
+    "id": "L09-additive.ex2",
+    "leaf": "L09-additive",
+    "needs": [
+      "L04-basics",
+      "L09-additive"
+    ],
+    "filter": "\"inter\\(\"pol\" + \"ation\")\"",
+    "input": null,
+    "expect": {
+      "o": [
+        "interpolation"
+      ]
+    },
+    "source": "tests/jq.test:68"
+  },
+  {
+    "id": "L09-additive.ex3",
+    "leaf": "L09-additive",
+    "needs": [
+      "L04-basics",
+      "L08-collections",
+      "L09-additive"
+    ],
+    "filter": "{1+2:3}",
+    "input": null,
+    "expect": {
+      "c": true
+    },
+    "source": "tests/jq.test:132"
+  },
+  {
+    "id": "L09-additive.ex4",
+    "leaf": "L09-additive",
+    "needs": [
+      "L04-basics",
+      "L06-access",
+      "L09-additive"
+    ],
+    "filter": ".e0, .E1, .E-1, .E+1",
+    "input": {
+      "e0": 1,
+      "E1": 2,
+      "E": 3
+    },
+    "expect": {
+      "o": [
+        1,
+        2,
+        2,
+        4
+      ]
+    },
+    "source": "tests/jq.test:172"
+  },
+  {
+    "id": "L09-additive.ex5",
+    "leaf": "L09-additive",
+    "needs": [
+      "L04-basics",
+      "L06-access",
+      "L08-collections",
+      "L09-additive"
+    ],
+    "filter": "[.[-4,-3,-2,-1,0,1,2,3]]",
+    "input": [
+      1,
+      2,
+      3
+    ],
+    "expect": {
+      "o": [
+        [
+          null,
+          1,
+          2,
+          3,
+          1,
+          2,
+          3,
+          null
+        ]
+      ]
+    },
+    "source": "tests/jq.test:283"
+  },
+  {
+    "id": "L09-additive.ex6",
+    "leaf": "L09-additive",
+    "needs": [
+      "L04-basics",
+      "L06-access",
+      "L08-collections",
+      "L09-additive"
+    ],
+    "filter": "[.[3:2], .[-5:4], .[:-2], .[-2:], .[3:3][1:], .[10:]]",
+    "input": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6
+    ],
+    "expect": {
+      "o": [
+        [
+          [],
+          [
+            2,
+            3
+          ],
+          [
+            0,
+            1,
+            2,
+            3,
+            4
+          ],
+          [
+            5,
+            6
+          ],
+          [],
+          []
+        ]
+      ]
+    },
+    "source": "tests/jq.test:466"
+  },
+  {
+    "id": "L09-additive.ex7",
+    "leaf": "L09-additive",
+    "needs": [
+      "L04-basics",
+      "L06-access",
+      "L08-collections",
+      "L09-additive"
+    ],
+    "filter": "[.[3:2], .[-5:4], .[:-2], .[-2:], .[3:3][1:], .[10:]]",
+    "input": "abcdefghi",
+    "expect": {
+      "o": [
+        [
+          "",
+          "",
+          "abcdefg",
+          "hi",
+          "",
+          ""
+        ]
+      ]
+    },
+    "source": "tests/jq.test:470"
+  },
+  {
+    "id": "L09-additive.ex8",
+    "leaf": "L09-additive",
+    "needs": [
+      "L04-basics",
+      "L05-vars",
+      "L09-additive"
+    ],
+    "filter": "42 as $x | . | . | . + 432 | $x + 1",
+    "input": 34324,
+    "expect": {
+      "o": [
+        43
+      ]
+    },
+    "source": "tests/jq.test:508"
+  },
+  {
+    "id": "L09-additive.ex9",
+    "leaf": "L09-additive",
+    "needs": [
+      "L04-basics",
+      "L05-vars",
+      "L09-additive"
+    ],
+    "filter": "1 + 2 as $x | -$x",
+    "input": null,
+    "expect": {
+      "o": [
+        -3
+      ]
+    },
+    "source": "tests/jq.test:512"
+  },
+  {
+    "id": "L09-additive.ex10",
+    "leaf": "L09-additive",
+    "needs": [
+      "L04-basics",
+      "L05-vars",
+      "L09-additive"
+    ],
+    "filter": "\"x\" as $x | \"a\"+\"y\" as $y | $x+\",\"+$y",
+    "input": null,
+    "expect": {
+      "o": [
+        "x,ay"
+      ]
+    },
+    "source": "tests/jq.test:516"
+  },
+  {
+    "id": "L09-additive.ex11",
+    "leaf": "L09-additive",
+    "needs": [
+      "L04-basics",
+      "L09-additive"
+    ],
+    "filter": "1+1",
+    "input": null,
+    "expect": {
+      "o": [
+        2
+      ]
+    },
+    "source": "tests/jq.test:577"
+  },
+  {
+    "id": "L09-additive.ex12",
+    "leaf": "L09-additive",
+    "needs": [
+      "L04-basics",
+      "L09-additive"
+    ],
+    "filter": "2-1",
+    "input": null,
+    "expect": {
+      "o": [
+        1
+      ]
+    },
+    "source": "tests/jq.test:585"
+  },
+  {
+    "id": "L09-additive.ex13",
+    "leaf": "L09-additive",
+    "needs": [
+      "L04-basics",
+      "L09-additive"
+    ],
+    "filter": "2-(-1)",
+    "input": null,
+    "expect": {
+      "o": [
+        3
+      ]
+    },
+    "source": "tests/jq.test:589"
+  },
+  {
+    "id": "L09-additive.ex14",
+    "leaf": "L09-additive",
+    "needs": [
+      "L04-basics",
+      "L06-access",
+      "L09-additive"
+    ],
+    "filter": ".a+.b",
+    "input": {
+      "a": 42
+    },
+    "expect": {
+      "o": [
+        42
+      ]
+    },
+    "source": "tests/jq.test:609"
+  },
+  {
+    "id": "L09-additive.ex15",
+    "leaf": "L09-additive",
+    "needs": [
+      "L04-basics",
+      "L08-collections",
+      "L09-additive"
+    ],
+    "filter": "[1,2,3] + [.]",
+    "input": null,
+    "expect": {
+      "o": [
+        [
+          1,
+          2,
+          3,
+          null
+        ]
+      ]
+    },
+    "source": "tests/jq.test:613"
+  },
+  {
+    "id": "L09-additive.ex16",
+    "leaf": "L09-additive",
+    "needs": [
+      "L04-basics",
+      "L08-collections",
+      "L09-additive"
+    ],
+    "filter": "{\"a\":1} + {\"b\":2} + {\"c\":3}",
+    "input": "asdfasdf",
+    "expect": {
+      "o": [
+        {
+          "a": 1,
+          "b": 2,
+          "c": 3
+        }
+      ]
+    },
+    "source": "tests/jq.test:617"
+  },
+  {
+    "id": "L09-additive.ex17",
+    "leaf": "L09-additive",
+    "needs": [
+      "L04-basics",
+      "L09-additive"
+    ],
+    "filter": "\"asdf\" + \"jkl;\" + . + . + .",
+    "input": "some string",
+    "expect": {
+      "o": [
+        "asdfjkl;some stringsome stringsome string"
+      ]
+    },
+    "source": "tests/jq.test:621"
+  },
+  {
+    "id": "L09-additive.ex18",
+    "leaf": "L09-additive",
+    "needs": [
+      "L04-basics",
+      "L09-additive"
+    ],
+    "filter": "\"\\u0000\\u0020\\u0000\" + .",
+    "input": "\u0000 \u0000",
+    "expect": {
+      "o": [
+        "\u0000 \u0000\u0000 \u0000"
+      ]
+    },
+    "source": "tests/jq.test:625"
+  },
+  {
+    "id": "L09-additive.ex19",
+    "leaf": "L09-additive",
+    "needs": [
+      "L04-basics",
+      "L09-additive"
+    ],
+    "filter": "42 - .",
+    "input": 11,
+    "expect": {
+      "o": [
+        31
+      ]
+    },
+    "source": "tests/jq.test:629"
+  },
+  {
+    "id": "L09-additive.ex20",
+    "leaf": "L09-additive",
+    "needs": [
+      "L04-basics",
+      "L08-collections",
+      "L09-additive"
+    ],
+    "filter": "[1,2,3,4,1] - [.,3]",
+    "input": 1,
+    "expect": {
+      "o": [
+        [
+          2,
+          4
+        ]
+      ]
+    },
+    "source": "tests/jq.test:633"
+  },
+  {
+    "id": "L09-additive.ex21",
+    "leaf": "L09-additive",
+    "needs": [
+      "L04-basics",
+      "L05-vars",
+      "L08-collections",
+      "L09-additive"
+    ],
+    "filter": "[-1 as $x | 1,$x]",
+    "input": null,
+    "expect": {
+      "o": [
+        [
+          1,
+          -1
+        ]
+      ]
+    },
+    "source": "tests/jq.test:637"
+  },
+  {
+    "id": "L09-additive.ex22",
+    "leaf": "L09-additive",
+    "needs": [
+      "L04-basics",
+      "L09-additive"
+    ],
+    "filter": "1e-19 + 1e-20 - 5e-21",
+    "input": null,
+    "expect": {
+      "o": [
+        1.05e-19
+      ]
+    },
+    "source": "tests/jq.test:653"
+  },
+  {
+    "id": "L09-additive.ex23",
+    "leaf": "L09-additive",
+    "needs": [
+      "L04-basics",
+      "L08-collections",
+      "L09-additive"
+    ],
+    "filter": "([1,2] + [4,5])",
+    "input": [
+      1,
+      2,
+      3
+    ],
+    "expect": {
+      "o": [
+        [
+          1,
+          2,
+          4,
+          5
+        ]
+      ]
+    },
+    "source": "tests/jq.test:812"
+  }
+]

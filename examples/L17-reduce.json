@@ -1,0 +1,141 @@
+[
+  {
+    "id": "L17-reduce.ex1",
+    "leaf": "L17-reduce",
+    "needs": [
+      "L04-basics",
+      "L05-vars",
+      "L07-iterate",
+      "L09-additive",
+      "L17-reduce"
+    ],
+    "filter": "reduce .[] as $x (0; . + $x)",
+    "input": [
+      1,
+      2,
+      4
+    ],
+    "expect": {
+      "o": [
+        7
+      ]
+    },
+    "source": "tests/jq.test:899"
+  },
+  {
+    "id": "L17-reduce.ex2",
+    "leaf": "L17-reduce",
+    "needs": [
+      "L04-basics",
+      "L05-vars",
+      "L07-iterate",
+      "L08-collections",
+      "L09-additive",
+      "L17-reduce"
+    ],
+    "filter": "[-reduce -.[] as $x (0; . + $x)]",
+    "input": [
+      1,
+      2,
+      3
+    ],
+    "expect": {
+      "o": [
+        [
+          6
+        ]
+      ]
+    },
+    "source": "tests/jq.test:911"
+  },
+  {
+    "id": "L17-reduce.ex3",
+    "leaf": "L17-reduce",
+    "needs": [
+      "L04-basics",
+      "L05-vars",
+      "L07-iterate",
+      "L08-collections",
+      "L09-additive",
+      "L10-multiplicative",
+      "L17-reduce"
+    ],
+    "filter": "[reduce .[] / .[] as $i (0; . + $i)]",
+    "input": [
+      1,
+      2
+    ],
+    "expect": {
+      "o": [
+        [
+          4.5
+        ]
+      ]
+    },
+    "source": "tests/jq.test:915"
+  },
+  {
+    "id": "L17-reduce.ex4",
+    "leaf": "L17-reduce",
+    "needs": [
+      "L04-basics",
+      "L05-vars",
+      "L07-iterate",
+      "L09-additive",
+      "L17-reduce"
+    ],
+    "filter": "reduce .[] as $x (0; . + $x) as $x | $x",
+    "input": [
+      1,
+      2,
+      3
+    ],
+    "expect": {
+      "o": [
+        6
+      ]
+    },
+    "source": "tests/jq.test:919"
+  },
+  {
+    "id": "L17-reduce.ex5",
+    "leaf": "L17-reduce",
+    "needs": [
+      "L04-basics",
+      "L05-vars",
+      "L17-reduce"
+    ],
+    "filter": "reduce . as $n (.; .)",
+    "input": null,
+    "expect": {
+      "o": [
+        null
+      ]
+    },
+    "source": "tests/jq.test:924"
+  },
+  {
+    "id": "L17-reduce.ex6",
+    "leaf": "L17-reduce",
+    "needs": [
+      "L04-basics",
+      "L05-vars",
+      "L07-iterate",
+      "L09-additive",
+      "L10-multiplicative",
+      "L17-reduce"
+    ],
+    "filter": "reduce .[] as $then (4 as $else | $else; . as $elif | . + $then * $elif)",
+    "input": [
+      1,
+      2,
+      3
+    ],
+    "expect": {
+      "o": [
+        96
+      ]
+    },
+    "source": "tests/jq.test:2289"
+  }
+]

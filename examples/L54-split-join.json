@@ -1,0 +1,344 @@
+[
+  {
+    "id": "L54-split-join.ex1",
+    "leaf": "L54-split-join",
+    "needs": [
+      "L04-basics",
+      "L12-call",
+      "L54-split-join"
+    ],
+    "filter": "join(\",\",\"/\")",
+    "input": [
+      "a",
+      "b",
+      "c",
+      "d"
+    ],
+    "expect": {
+      "o": [
+        "a,b,c,d",
+        "a/b/c/d"
+      ]
+    },
+    "source": "tests/jq.test:445"
+  },
+  {
+    "id": "L54-split-join.ex2",
+    "leaf": "L54-split-join",
+    "needs": [
+      "L04-basics",
+      "L07-iterate",
+      "L08-collections",
+      "L12-call",
+      "L54-split-join"
+    ],
+    "filter": "[.[]|join(\"a\")]",
+    "input": [
+      [],
+      [
+        ""
+      ],
+      [
+        "",
+        ""
+      ],
+      [
+        "",
+        "",
+        ""
+      ]
+    ],
+    "expect": {
+      "o": [
+        [
+          "",
+          "",
+          "a",
+          "aa"
+        ]
+      ]
+    },
+    "source": "tests/jq.test:450"
+  },
+  {
+    "id": "L54-split-join.ex3",
+    "leaf": "L54-split-join",
+    "needs": [
+      "L04-basics",
+      "L07-iterate",
+      "L08-collections",
+      "L12-call",
+      "L54-split-join"
+    ],
+    "filter": "[.[] | split(\", \")]",
+    "input": [
+      "a,b, c, d, e,f",
+      ", a,b, c, d, e,f, "
+    ],
+    "expect": {
+      "o": [
+        [
+          [
+            "a,b",
+            "c",
+            "d",
+            "e,f"
+          ],
+          [
+            "",
+            "a,b",
+            "c",
+            "d",
+            "e,f",
+            ""
+          ]
+        ]
+      ]
+    },
+    "source": "tests/jq.test:1512"
+  },
+  {
+    "id": "L54-split-join.ex4",
+    "leaf": "L54-split-join",
+    "needs": [
+      "L04-basics",
+      "L12-call",
+      "L54-split-join"
+    ],
+    "filter": "split(\"\")",
+    "input": "abc",
+    "expect": {
+      "o": [
+        [
+          "a",
+          "b",
+          "c"
+        ]
+      ]
+    },
+    "source": "tests/jq.test:1516"
+  },
+  {
+    "id": "L54-split-join.ex5",
+    "leaf": "L54-split-join",
+    "needs": [
+      "L04-basics",
+      "L07-iterate",
+      "L08-collections",
+      "L12-call",
+      "L54-split-join"
+    ],
+    "filter": "[.[]|split(\",\")]",
+    "input": [
+      "a, bc, def, ghij, jklmn, a,b, c,d, e,f",
+      "a,b,c,d, e,f,g,h"
+    ],
+    "expect": {
+      "o": [
+        [
+          [
+            "a",
+            " bc",
+            " def",
+            " ghij",
+            " jklmn",
+            " a",
+            "b",
+            " c",
+            "d",
+            " e",
+            "f"
+          ],
+          [
+            "a",
+            "b",
+            "c",
+            "d",
+            " e",
+            "f",
+            "g",
+            "h"
+          ]
+        ]
+      ]
+    },
+    "source": "tests/jq.test:1613"
+  },
+  {
+    "id": "L54-split-join.ex6",
+    "leaf": "L54-split-join",
+    "needs": [
+      "L04-basics",
+      "L07-iterate",
+      "L08-collections",
+      "L12-call",
+      "L54-split-join"
+    ],
+    "filter": "[.[]|split(\", \")]",
+    "input": [
+      "a, bc, def, ghij, jklmn, a,b, c,d, e,f",
+      "a,b,c,d, e,f,g,h"
+    ],
+    "expect": {
+      "o": [
+        [
+          [
+            "a",
+            "bc",
+            "def",
+            "ghij",
+            "jklmn",
+            "a,b",
+            "c,d",
+            "e,f"
+          ],
+          [
+            "a,b,c,d",
+            "e,f,g,h"
+          ]
+        ]
+      ]
+    },
+    "source": "tests/jq.test:1617"
+  },
+  {
+    "id": "L54-split-join.ex7",
+    "leaf": "L54-split-join",
+    "needs": [
+      "L04-basics",
+      "L12-call",
+      "L54-split-join"
+    ],
+    "filter": "join(\",\")",
+    "input": [
+      "1",
+      2,
+      true,
+      false,
+      3.4
+    ],
+    "expect": {
+      "o": [
+        "1,2,true,false,3.4"
+      ]
+    },
+    "source": "tests/jq.test:2018"
+  },
+  {
+    "id": "L54-split-join.ex8",
+    "leaf": "L54-split-join",
+    "needs": [
+      "L04-basics",
+      "L07-iterate",
+      "L12-call",
+      "L54-split-join"
+    ],
+    "filter": ".[] | join(\",\")",
+    "input": [
+      [],
+      [
+        null
+      ],
+      [
+        null,
+        null
+      ],
+      [
+        null,
+        null,
+        null
+      ]
+    ],
+    "expect": {
+      "o": [
+        "",
+        "",
+        ",",
+        ",,"
+      ]
+    },
+    "source": "tests/jq.test:2022"
+  },
+  {
+    "id": "L54-split-join.ex9",
+    "leaf": "L54-split-join",
+    "needs": [
+      "L04-basics",
+      "L07-iterate",
+      "L12-call",
+      "L54-split-join"
+    ],
+    "filter": ".[] | join(\",\")",
+    "input": [
+      [
+        "a",
+        null
+      ],
+      [
+        null,
+        "a"
+      ]
+    ],
+    "expect": {
+      "o": [
+        "a,",
+        ",a"
+      ]
+    },
+    "source": "tests/jq.test:2029"
+  },
+  {
+    "id": "L54-split-join.ex10",
+    "leaf": "L54-split-join",
+    "needs": [
+      "L04-basics",
+      "L12-call",
+      "L15-try",
+      "L54-split-join"
+    ],
+    "filter": "try join(\",\") catch .",
+    "input": [
+      "1",
+      "2",
+      {
+        "a": {
+          "b": {
+            "c": 33
+          }
+        }
+      }
+    ],
+    "expect": {
+      "o": [
+        "string (\"1,2,\") and object ({\"a\":{\"b\":{\"c\":33}}}) cannot be added"
+      ]
+    },
+    "source": "tests/jq.test:2034"
+  },
+  {
+    "id": "L54-split-join.ex11",
+    "leaf": "L54-split-join",
+    "needs": [
+      "L04-basics",
+      "L12-call",
+      "L15-try",
+      "L54-split-join"
+    ],
+    "filter": "try join(\",\") catch .",
+    "input": [
+      "1",
+      "2",
+      [
+        3,
+        4,
+        5
+      ]
+    ],
+    "expect": {
+      "o": [
+        "string (\"1,2,\") and array ([3,4,5]) cannot be added"
+      ]
+    },
+    "source": "tests/jq.test:2038"
+  }
+]

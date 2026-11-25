@@ -1,0 +1,464 @@
+[
+  {
+    "id": "L33-add-any-all.ex1",
+    "leaf": "L33-add-any-all",
+    "needs": [
+      "L04-basics",
+      "L12-call",
+      "L20-map-select",
+      "L33-add-any-all"
+    ],
+    "filter": "map(add)",
+    "input": [
+      [],
+      [
+        1,
+        2,
+        3
+      ],
+      [
+        "a",
+        "b",
+        "c"
+      ],
+      [
+        [
+          3
+        ],
+        [
+          4,
+          5
+        ],
+        [
+          6
+        ]
+      ],
+      [
+        {
+          "a": 1
+        },
+        {
+          "b": 2
+        },
+        {
+          "a": 3
+        }
+      ]
+    ],
+    "expect": {
+      "o": [
+        [
+          null,
+          6,
+          "abc",
+          [
+            3,
+            4,
+            5,
+            6
+          ],
+          {
+            "a": 3,
+            "b": 2
+          }
+        ]
+      ]
+    },
+    "source": "tests/jq.test:758"
+  },
+  {
+    "id": "L33-add-any-all.ex2",
+    "leaf": "L33-add-any-all",
+    "needs": [
+      "L04-basics",
+      "L06-access",
+      "L07-iterate",
+      "L12-call",
+      "L30-assign",
+      "L33-add-any-all"
+    ],
+    "filter": ".sum = add(.arr[])",
+    "input": {
+      "arr": []
+    },
+    "expect": {
+      "o": [
+        {
+          "arr": [],
+          "sum": null
+        }
+      ]
+    },
+    "source": "tests/jq.test:771"
+  },
+  {
+    "id": "L33-add-any-all.ex3",
+    "leaf": "L33-add-any-all",
+    "needs": [
+      "L04-basics",
+      "L07-iterate",
+      "L08-collections",
+      "L12-call",
+      "L19-keys-has",
+      "L33-add-any-all"
+    ],
+    "filter": "add({(.[]):1}) | keys",
+    "input": [
+      "a",
+      "a",
+      "b",
+      "a",
+      "d",
+      "b",
+      "d",
+      "a",
+      "d"
+    ],
+    "expect": {
+      "o": [
+        [
+          "a",
+          "b",
+          "d"
+        ]
+      ]
+    },
+    "source": "tests/jq.test:775"
+  },
+  {
+    "id": "L33-add-any-all.ex4",
+    "leaf": "L33-add-any-all",
+    "needs": [
+      "L04-basics",
+      "L05-vars",
+      "L07-iterate",
+      "L12-call",
+      "L33-add-any-all"
+    ],
+    "filter": ". as $dot|any($dot[];not)",
+    "input": [
+      1,
+      2,
+      3,
+      4,
+      true,
+      false,
+      1,
+      2,
+      3,
+      4,
+      5
+    ],
+    "expect": {
+      "o": [
+        true
+      ]
+    },
+    "source": "tests/jq.test:1045"
+  },
+  {
+    "id": "L33-add-any-all.ex5",
+    "leaf": "L33-add-any-all",
+    "needs": [
+      "L04-basics",
+      "L05-vars",
+      "L07-iterate",
+      "L12-call",
+      "L33-add-any-all"
+    ],
+    "filter": ". as $dot|any($dot[];not)",
+    "input": [
+      1,
+      2,
+      3,
+      4,
+      true
+    ],
+    "expect": {
+      "o": [
+        false
+      ]
+    },
+    "source": "tests/jq.test:1049"
+  },
+  {
+    "id": "L33-add-any-all.ex6",
+    "leaf": "L33-add-any-all",
+    "needs": [
+      "L04-basics",
+      "L05-vars",
+      "L07-iterate",
+      "L12-call",
+      "L33-add-any-all"
+    ],
+    "filter": ". as $dot|all($dot[];.)",
+    "input": [
+      1,
+      2,
+      3,
+      4,
+      true,
+      false,
+      1,
+      2,
+      3,
+      4,
+      5
+    ],
+    "expect": {
+      "o": [
+        false
+      ]
+    },
+    "source": "tests/jq.test:1053"
+  },
+  {
+    "id": "L33-add-any-all.ex7",
+    "leaf": "L33-add-any-all",
+    "needs": [
+      "L04-basics",
+      "L05-vars",
+      "L07-iterate",
+      "L12-call",
+      "L33-add-any-all"
+    ],
+    "filter": ". as $dot|all($dot[];.)",
+    "input": [
+      1,
+      2,
+      3,
+      4,
+      true
+    ],
+    "expect": {
+      "o": [
+        true
+      ]
+    },
+    "source": "tests/jq.test:1057"
+  },
+  {
+    "id": "L33-add-any-all.ex8",
+    "leaf": "L33-add-any-all",
+    "needs": [
+      "L04-basics",
+      "L12-call",
+      "L15-try",
+      "L33-add-any-all"
+    ],
+    "filter": "any(true, error; .)",
+    "input": "badness",
+    "expect": {
+      "o": [
+        true
+      ]
+    },
+    "source": "tests/jq.test:1062"
+  },
+  {
+    "id": "L33-add-any-all.ex9",
+    "leaf": "L33-add-any-all",
+    "needs": [
+      "L04-basics",
+      "L12-call",
+      "L15-try",
+      "L33-add-any-all"
+    ],
+    "filter": "all(false, error; .)",
+    "input": "badness",
+    "expect": {
+      "o": [
+        false
+      ]
+    },
+    "source": "tests/jq.test:1066"
+  },
+  {
+    "id": "L33-add-any-all.ex10",
+    "leaf": "L33-add-any-all",
+    "needs": [
+      "L04-basics",
+      "L12-call",
+      "L33-add-any-all"
+    ],
+    "filter": "any(not)",
+    "input": [],
+    "expect": {
+      "o": [
+        false
+      ]
+    },
+    "source": "tests/jq.test:1070"
+  },
+  {
+    "id": "L33-add-any-all.ex11",
+    "leaf": "L33-add-any-all",
+    "needs": [
+      "L04-basics",
+      "L12-call",
+      "L33-add-any-all"
+    ],
+    "filter": "all(not)",
+    "input": [],
+    "expect": {
+      "o": [
+        true
+      ]
+    },
+    "source": "tests/jq.test:1074"
+  },
+  {
+    "id": "L33-add-any-all.ex12",
+    "leaf": "L33-add-any-all",
+    "needs": [
+      "L04-basics",
+      "L12-call",
+      "L33-add-any-all"
+    ],
+    "filter": "any(not)",
+    "input": [
+      false
+    ],
+    "expect": {
+      "o": [
+        true
+      ]
+    },
+    "source": "tests/jq.test:1078"
+  },
+  {
+    "id": "L33-add-any-all.ex13",
+    "leaf": "L33-add-any-all",
+    "needs": [
+      "L04-basics",
+      "L12-call",
+      "L33-add-any-all"
+    ],
+    "filter": "all(not)",
+    "input": [
+      false
+    ],
+    "expect": {
+      "o": [
+        true
+      ]
+    },
+    "source": "tests/jq.test:1082"
+  },
+  {
+    "id": "L33-add-any-all.ex14",
+    "leaf": "L33-add-any-all",
+    "needs": [
+      "L04-basics",
+      "L08-collections",
+      "L12-call",
+      "L33-add-any-all"
+    ],
+    "filter": "[any,all]",
+    "input": [],
+    "expect": {
+      "o": [
+        [
+          false,
+          true
+        ]
+      ]
+    },
+    "source": "tests/jq.test:1086"
+  },
+  {
+    "id": "L33-add-any-all.ex15",
+    "leaf": "L33-add-any-all",
+    "needs": [
+      "L04-basics",
+      "L08-collections",
+      "L12-call",
+      "L33-add-any-all"
+    ],
+    "filter": "[any,all]",
+    "input": [
+      true
+    ],
+    "expect": {
+      "o": [
+        [
+          true,
+          true
+        ]
+      ]
+    },
+    "source": "tests/jq.test:1090"
+  },
+  {
+    "id": "L33-add-any-all.ex16",
+    "leaf": "L33-add-any-all",
+    "needs": [
+      "L04-basics",
+      "L08-collections",
+      "L12-call",
+      "L33-add-any-all"
+    ],
+    "filter": "[any,all]",
+    "input": [
+      false
+    ],
+    "expect": {
+      "o": [
+        [
+          false,
+          false
+        ]
+      ]
+    },
+    "source": "tests/jq.test:1094"
+  },
+  {
+    "id": "L33-add-any-all.ex17",
+    "leaf": "L33-add-any-all",
+    "needs": [
+      "L04-basics",
+      "L08-collections",
+      "L12-call",
+      "L33-add-any-all"
+    ],
+    "filter": "[any,all]",
+    "input": [
+      true,
+      false
+    ],
+    "expect": {
+      "o": [
+        [
+          true,
+          false
+        ]
+      ]
+    },
+    "source": "tests/jq.test:1098"
+  },
+  {
+    "id": "L33-add-any-all.ex18",
+    "leaf": "L33-add-any-all",
+    "needs": [
+      "L04-basics",
+      "L08-collections",
+      "L12-call",
+      "L33-add-any-all"
+    ],
+    "filter": "[any,all]",
+    "input": [
+      null,
+      null,
+      true
+    ],
+    "expect": {
+      "o": [
+        [
+          true,
+          false
+        ]
+      ]
+    },
+    "source": "tests/jq.test:1102"
+  }
+]

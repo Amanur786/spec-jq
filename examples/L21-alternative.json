@@ -1,0 +1,90 @@
+[
+  {
+    "id": "L21-alternative.ex1",
+    "leaf": "L21-alternative",
+    "needs": [
+      "L04-basics",
+      "L06-access",
+      "L07-iterate",
+      "L08-collections",
+      "L21-alternative"
+    ],
+    "filter": "[.[] | [.foo[] // .bar]]",
+    "input": [
+      {
+        "foo": [
+          1,
+          2
+        ],
+        "bar": 42
+      },
+      {
+        "foo": [
+          1
+        ],
+        "bar": null
+      },
+      {
+        "foo": [
+          null,
+          false,
+          3
+        ],
+        "bar": 18
+      },
+      {
+        "foo": [],
+        "bar": 42
+      },
+      {
+        "foo": [
+          null,
+          false,
+          null
+        ],
+        "bar": 41
+      }
+    ],
+    "expect": {
+      "o": [
+        [
+          [
+            1,
+            2
+          ],
+          [
+            1
+          ],
+          [
+            3
+          ],
+          [
+            42
+          ],
+          [
+            41
+          ]
+        ]
+      ]
+    },
+    "source": "tests/jq.test:1370"
+  },
+  {
+    "id": "L21-alternative.ex2",
+    "leaf": "L21-alternative",
+    "needs": [
+      "L04-basics",
+      "L12-call",
+      "L15-try",
+      "L21-alternative"
+    ],
+    "filter": "try error(0) // 1",
+    "input": null,
+    "expect": {
+      "o": [
+        1
+      ]
+    },
+    "source": "tests/jq.test:1464"
+  }
+]

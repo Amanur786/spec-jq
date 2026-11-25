@@ -1,0 +1,340 @@
+[
+  {
+    "id": "L55-flatten-reverse.ex1",
+    "leaf": "L55-flatten-reverse",
+    "needs": [
+      "L04-basics",
+      "L12-call",
+      "L55-flatten-reverse"
+    ],
+    "filter": "flatten(3,2,1)",
+    "input": [
+      0,
+      [
+        1
+      ],
+      [
+        [
+          2
+        ]
+      ],
+      [
+        [
+          [
+            3
+          ]
+        ]
+      ]
+    ],
+    "expect": {
+      "o": [
+        [
+          0,
+          1,
+          2,
+          3
+        ],
+        [
+          0,
+          1,
+          2,
+          [
+            3
+          ]
+        ],
+        [
+          0,
+          1,
+          [
+            2
+          ],
+          [
+            [
+              3
+            ]
+          ]
+        ]
+      ]
+    },
+    "source": "tests/jq.test:455"
+  },
+  {
+    "id": "L55-flatten-reverse.ex2",
+    "leaf": "L55-flatten-reverse",
+    "needs": [
+      "L04-basics",
+      "L12-call",
+      "L15-try",
+      "L16-def",
+      "L30-assign",
+      "L55-flatten-reverse"
+    ],
+    "filter": "try (def x: reverse; x=10) catch .",
+    "input": [
+      0,
+      1,
+      2
+    ],
+    "expect": {
+      "o": [
+        "Invalid path expression with result [2,1,0]"
+      ]
+    },
+    "source": "tests/jq.test:1302"
+  },
+  {
+    "id": "L55-flatten-reverse.ex3",
+    "leaf": "L55-flatten-reverse",
+    "needs": [
+      "L04-basics",
+      "L12-call",
+      "L55-flatten-reverse"
+    ],
+    "filter": "flatten",
+    "input": [
+      0,
+      [
+        1
+      ],
+      [
+        [
+          2
+        ]
+      ],
+      [
+        [
+          [
+            3
+          ]
+        ]
+      ]
+    ],
+    "expect": {
+      "o": [
+        [
+          0,
+          1,
+          2,
+          3
+        ]
+      ]
+    },
+    "source": "tests/jq.test:1795"
+  },
+  {
+    "id": "L55-flatten-reverse.ex4",
+    "leaf": "L55-flatten-reverse",
+    "needs": [
+      "L04-basics",
+      "L12-call",
+      "L55-flatten-reverse"
+    ],
+    "filter": "flatten(0)",
+    "input": [
+      0,
+      [
+        1
+      ],
+      [
+        [
+          2
+        ]
+      ],
+      [
+        [
+          [
+            3
+          ]
+        ]
+      ]
+    ],
+    "expect": {
+      "o": [
+        [
+          0,
+          [
+            1
+          ],
+          [
+            [
+              2
+            ]
+          ],
+          [
+            [
+              [
+                3
+              ]
+            ]
+          ]
+        ]
+      ]
+    },
+    "source": "tests/jq.test:1799"
+  },
+  {
+    "id": "L55-flatten-reverse.ex5",
+    "leaf": "L55-flatten-reverse",
+    "needs": [
+      "L04-basics",
+      "L12-call",
+      "L55-flatten-reverse"
+    ],
+    "filter": "flatten(2)",
+    "input": [
+      0,
+      [
+        1
+      ],
+      [
+        [
+          2
+        ]
+      ],
+      [
+        [
+          [
+            3
+          ]
+        ]
+      ]
+    ],
+    "expect": {
+      "o": [
+        [
+          0,
+          1,
+          2,
+          [
+            3
+          ]
+        ]
+      ]
+    },
+    "source": "tests/jq.test:1803"
+  },
+  {
+    "id": "L55-flatten-reverse.ex6",
+    "leaf": "L55-flatten-reverse",
+    "needs": [
+      "L04-basics",
+      "L12-call",
+      "L55-flatten-reverse"
+    ],
+    "filter": "flatten(2)",
+    "input": [
+      0,
+      [
+        1,
+        [
+          2
+        ]
+      ],
+      [
+        1,
+        [
+          [
+            3
+          ],
+          2
+        ]
+      ]
+    ],
+    "expect": {
+      "o": [
+        [
+          0,
+          1,
+          2,
+          1,
+          [
+            3
+          ],
+          2
+        ]
+      ]
+    },
+    "source": "tests/jq.test:1807"
+  },
+  {
+    "id": "L55-flatten-reverse.ex7",
+    "leaf": "L55-flatten-reverse",
+    "needs": [
+      "L04-basics",
+      "L09-additive",
+      "L12-call",
+      "L15-try",
+      "L55-flatten-reverse"
+    ],
+    "filter": "try flatten(-1) catch .",
+    "input": [
+      0,
+      [
+        1
+      ],
+      [
+        [
+          2
+        ]
+      ],
+      [
+        [
+          [
+            3
+          ]
+        ]
+      ]
+    ],
+    "expect": {
+      "o": [
+        "flatten depth must not be negative"
+      ]
+    },
+    "source": "tests/jq.test:1811"
+  },
+  {
+    "id": "L55-flatten-reverse.ex8",
+    "leaf": "L55-flatten-reverse",
+    "needs": [
+      "L04-basics",
+      "L05-vars",
+      "L08-collections",
+      "L12-call",
+      "L17-reduce",
+      "L34-range",
+      "L48-convert",
+      "L49-fromjson",
+      "L55-flatten-reverse"
+    ],
+    "filter": "reduce range(9999) as $_ ([];[.]) | tojson | fromjson | flatten",
+    "input": null,
+    "expect": {
+      "o": [
+        []
+      ]
+    },
+    "source": "tests/jq.test:2558"
+  },
+  {
+    "id": "L55-flatten-reverse.ex9",
+    "leaf": "L55-flatten-reverse",
+    "needs": [
+      "L04-basics",
+      "L08-collections",
+      "L12-call",
+      "L28-setpath-del",
+      "L34-range",
+      "L55-flatten-reverse"
+    ],
+    "filter": "setpath([range(10000) | 0]; 0) | flatten",
+    "input": null,
+    "expect": {
+      "o": [
+        [
+          0
+        ]
+      ]
+    },
+    "source": "tests/jq.test:2573"
+  }
+]

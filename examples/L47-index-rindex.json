@@ -1,0 +1,152 @@
+[
+  {
+    "id": "L47-index-rindex.ex1",
+    "leaf": "L47-index-rindex",
+    "needs": [
+      "L04-basics",
+      "L08-collections",
+      "L12-call",
+      "L46-indices",
+      "L47-index-rindex"
+    ],
+    "filter": "[(index(\",\",\"|\"), rindex(\",\",\"|\")), indices(\",\",\"|\")]",
+    "input": "a,b|c,d,e||f,g,h,|,|,i,j",
+    "expect": {
+      "o": [
+        [
+          1,
+          3,
+          22,
+          19,
+          [
+            1,
+            5,
+            7,
+            12,
+            14,
+            16,
+            18,
+            20,
+            22
+          ],
+          [
+            3,
+            9,
+            10,
+            17,
+            19
+          ]
+        ]
+      ]
+    },
+    "source": "tests/jq.test:440"
+  },
+  {
+    "id": "L47-index-rindex.ex2",
+    "leaf": "L47-index-rindex",
+    "needs": [
+      "L04-basics",
+      "L08-collections",
+      "L12-call",
+      "L46-indices",
+      "L47-index-rindex"
+    ],
+    "filter": "[(index(\",\"), rindex(\",\")), indices(\",\")]",
+    "input": "a,bc,def,ghij,klmno",
+    "expect": {
+      "o": [
+        [
+          1,
+          13,
+          [
+            1,
+            4,
+            8,
+            13
+          ]
+        ]
+      ]
+    },
+    "source": "tests/jq.test:1544"
+  },
+  {
+    "id": "L47-index-rindex.ex3",
+    "leaf": "L47-index-rindex",
+    "needs": [
+      "L04-basics",
+      "L08-collections",
+      "L12-call",
+      "L46-indices",
+      "L47-index-rindex"
+    ],
+    "filter": "[ index(\"aba\"), rindex(\"aba\"), indices(\"aba\") ]",
+    "input": "xababababax",
+    "expect": {
+      "o": [
+        [
+          1,
+          7,
+          [
+            1,
+            3,
+            5,
+            7
+          ]
+        ]
+      ]
+    },
+    "source": "tests/jq.test:1548"
+  },
+  {
+    "id": "L47-index-rindex.ex4",
+    "leaf": "L47-index-rindex",
+    "needs": [
+      "L04-basics",
+      "L12-call",
+      "L47-index-rindex"
+    ],
+    "filter": "index(\"!\")",
+    "input": "здравствуй мир!",
+    "expect": {
+      "o": [
+        14
+      ]
+    },
+    "source": "tests/jq.test:1597"
+  },
+  {
+    "id": "L47-index-rindex.ex5",
+    "leaf": "L47-index-rindex",
+    "needs": [
+      "L04-basics",
+      "L06-access",
+      "L12-call",
+      "L47-index-rindex"
+    ],
+    "filter": ".[:rindex(\"x\")]",
+    "input": "正xyz",
+    "expect": {
+      "o": [
+        "正"
+      ]
+    },
+    "source": "tests/jq.test:1601"
+  },
+  {
+    "id": "L47-index-rindex.ex6",
+    "leaf": "L47-index-rindex",
+    "needs": [
+      "L04-basics",
+      "L12-call",
+      "L47-index-rindex"
+    ],
+    "filter": "index(\"\")",
+    "input": "",
+    "expect": {
+      "o": [
+        null
+      ]
+    },
+    "source": "tests/jq.test:2152"
+  }
+]

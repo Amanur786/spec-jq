@@ -1,0 +1,101 @@
+[
+  {
+    "id": "L51-trim.ex1",
+    "leaf": "L51-trim",
+    "needs": [
+      "L04-basics",
+      "L12-call",
+      "L20-map-select",
+      "L51-trim"
+    ],
+    "filter": "map(trim), map(ltrim), map(rtrim)",
+    "input": [
+      " \n\t\r\f\u000b",
+      "",
+      "  ",
+      "a",
+      " a ",
+      "abc",
+      "  abc  ",
+      "  abc",
+      "abc  "
+    ],
+    "expect": {
+      "o": [
+        [
+          "",
+          "",
+          "",
+          "a",
+          "a",
+          "abc",
+          "abc",
+          "abc",
+          "abc"
+        ],
+        [
+          "",
+          "",
+          "",
+          "a",
+          "a ",
+          "abc",
+          "abc  ",
+          "abc",
+          "abc  "
+        ],
+        [
+          "",
+          "",
+          "",
+          "a",
+          " a",
+          "abc",
+          "  abc",
+          "  abc",
+          "abc"
+        ]
+      ]
+    },
+    "source": "tests/jq.test:1563"
+  },
+  {
+    "id": "L51-trim.ex2",
+    "leaf": "L51-trim",
+    "needs": [
+      "L04-basics",
+      "L12-call",
+      "L51-trim"
+    ],
+    "filter": "trim, ltrim, rtrim",
+    "input": "\t\n\u000b\f\r                  　abc\t\n\u000b\f\r                  　",
+    "expect": {
+      "o": [
+        "abc",
+        "abc\t\n\u000b\f\r                  　",
+        "\t\n\u000b\f\r                  　abc"
+      ]
+    },
+    "source": "tests/jq.test:1569"
+  },
+  {
+    "id": "L51-trim.ex3",
+    "leaf": "L51-trim",
+    "needs": [
+      "L04-basics",
+      "L12-call",
+      "L15-try",
+      "L51-trim"
+    ],
+    "filter": "try trim catch ., try ltrim catch ., try rtrim catch .",
+    "input": 123,
+    "expect": {
+      "o": [
+        "trim input must be a string",
+        "trim input must be a string",
+        "trim input must be a string"
+      ]
+    },
+    "source": "tests/jq.test:1575"
+  }
+]

@@ -1,0 +1,67 @@
+[
+  {
+    "id": "L56-walk.ex1",
+    "leaf": "L56-walk",
+    "needs": [
+      "L04-basics",
+      "L12-call",
+      "L56-walk"
+    ],
+    "filter": "walk(.)",
+    "input": {
+      "x": 0
+    },
+    "expect": {
+      "o": [
+        {
+          "x": 0
+        }
+      ]
+    },
+    "source": "tests/jq.test:2416"
+  },
+  {
+    "id": "L56-walk.ex2",
+    "leaf": "L56-walk",
+    "needs": [
+      "L04-basics",
+      "L12-call",
+      "L56-walk"
+    ],
+    "filter": "walk(1)",
+    "input": {
+      "x": 0
+    },
+    "expect": {
+      "o": [
+        1
+      ]
+    },
+    "source": "tests/jq.test:2420"
+  },
+  {
+    "id": "L56-walk.ex3",
+    "leaf": "L56-walk",
+    "needs": [
+      "L04-basics",
+      "L08-collections",
+      "L12-call",
+      "L56-walk"
+    ],
+    "filter": "[walk(.,1)]",
+    "input": {
+      "x": 0
+    },
+    "expect": {
+      "o": [
+        [
+          {
+            "x": 0
+          },
+          1
+        ]
+      ]
+    },
+    "source": "tests/jq.test:2425"
+  }
+]

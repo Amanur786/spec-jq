@@ -1,0 +1,431 @@
+[
+  {
+    "id": "L10-multiplicative.ex1",
+    "leaf": "L10-multiplicative",
+    "needs": [
+      "L04-basics",
+      "L08-collections",
+      "L10-multiplicative"
+    ],
+    "filter": "[10 * 20, 20 / .]",
+    "input": 4,
+    "expect": {
+      "o": [
+        [
+          200,
+          5
+        ]
+      ]
+    },
+    "source": "tests/jq.test:641"
+  },
+  {
+    "id": "L10-multiplicative.ex2",
+    "leaf": "L10-multiplicative",
+    "needs": [
+      "L04-basics",
+      "L09-additive",
+      "L10-multiplicative"
+    ],
+    "filter": "1 + 2 * 2 + 10 / 2",
+    "input": null,
+    "expect": {
+      "o": [
+        10
+      ]
+    },
+    "source": "tests/jq.test:645"
+  },
+  {
+    "id": "L10-multiplicative.ex3",
+    "leaf": "L10-multiplicative",
+    "needs": [
+      "L04-basics",
+      "L08-collections",
+      "L09-additive",
+      "L10-multiplicative"
+    ],
+    "filter": "[16 / 4 / 2, 16 / 4 * 2, 16 - 4 - 2, 16 - 4 + 2]",
+    "input": null,
+    "expect": {
+      "o": [
+        [
+          2,
+          8,
+          10,
+          14
+        ]
+      ]
+    },
+    "source": "tests/jq.test:649"
+  },
+  {
+    "id": "L10-multiplicative.ex4",
+    "leaf": "L10-multiplicative",
+    "needs": [
+      "L04-basics",
+      "L10-multiplicative"
+    ],
+    "filter": "1 / 1e-17",
+    "input": null,
+    "expect": {
+      "o": [
+        100000000000000000
+      ]
+    },
+    "source": "tests/jq.test:657"
+  },
+  {
+    "id": "L10-multiplicative.ex5",
+    "leaf": "L10-multiplicative",
+    "needs": [
+      "L04-basics",
+      "L10-multiplicative"
+    ],
+    "filter": "25 % 7",
+    "input": null,
+    "expect": {
+      "o": [
+        4
+      ]
+    },
+    "source": "tests/jq.test:681"
+  },
+  {
+    "id": "L10-multiplicative.ex6",
+    "leaf": "L10-multiplicative",
+    "needs": [
+      "L04-basics",
+      "L10-multiplicative"
+    ],
+    "filter": "49732 % 472",
+    "input": null,
+    "expect": {
+      "o": [
+        172
+      ]
+    },
+    "source": "tests/jq.test:685"
+  },
+  {
+    "id": "L10-multiplicative.ex7",
+    "leaf": "L10-multiplicative",
+    "needs": [
+      "L04-basics",
+      "L07-iterate",
+      "L08-collections",
+      "L10-multiplicative"
+    ],
+    "filter": "[.[] % 7]",
+    "input": [
+      -7,
+      -6,
+      -5,
+      -4,
+      -3,
+      -2,
+      -1,
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7
+    ],
+    "expect": {
+      "o": [
+        [
+          0,
+          -6,
+          -5,
+          -4,
+          -3,
+          -2,
+          -1,
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          0
+        ]
+      ]
+    },
+    "source": "tests/jq.test:1241"
+  },
+  {
+    "id": "L10-multiplicative.ex8",
+    "leaf": "L10-multiplicative",
+    "needs": [
+      "L04-basics",
+      "L07-iterate",
+      "L08-collections",
+      "L10-multiplicative"
+    ],
+    "filter": "[.[] * 3]",
+    "input": [
+      "a",
+      "ab",
+      "abc"
+    ],
+    "expect": {
+      "o": [
+        [
+          "aaa",
+          "ababab",
+          "abcabcabc"
+        ]
+      ]
+    },
+    "source": "tests/jq.test:1621"
+  },
+  {
+    "id": "L10-multiplicative.ex9",
+    "leaf": "L10-multiplicative",
+    "needs": [
+      "L04-basics",
+      "L06-access",
+      "L08-collections",
+      "L09-additive",
+      "L10-multiplicative"
+    ],
+    "filter": ". * 100000 | [.[:10],.[-10:]]",
+    "input": "abc",
+    "expect": {
+      "o": [
+        [
+          "abcabcabca",
+          "cabcabcabc"
+        ]
+      ]
+    },
+    "source": "tests/jq.test:1633"
+  },
+  {
+    "id": "L10-multiplicative.ex10",
+    "leaf": "L10-multiplicative",
+    "needs": [
+      "L04-basics",
+      "L10-multiplicative"
+    ],
+    "filter": ". * 1000000000",
+    "input": "",
+    "expect": {
+      "o": [
+        ""
+      ]
+    },
+    "source": "tests/jq.test:1637"
+  },
+  {
+    "id": "L10-multiplicative.ex11",
+    "leaf": "L10-multiplicative",
+    "needs": [
+      "L04-basics",
+      "L07-iterate",
+      "L08-collections",
+      "L10-multiplicative"
+    ],
+    "filter": "[.[] / \",\"]",
+    "input": [
+      "a, bc, def, ghij, jklmn, a,b, c,d, e,f",
+      "a,b,c,d, e,f,g,h"
+    ],
+    "expect": {
+      "o": [
+        [
+          [
+            "a",
+            " bc",
+            " def",
+            " ghij",
+            " jklmn",
+            " a",
+            "b",
+            " c",
+            "d",
+            " e",
+            "f"
+          ],
+          [
+            "a",
+            "b",
+            "c",
+            "d",
+            " e",
+            "f",
+            "g",
+            "h"
+          ]
+        ]
+      ]
+    },
+    "source": "tests/jq.test:1645"
+  },
+  {
+    "id": "L10-multiplicative.ex12",
+    "leaf": "L10-multiplicative",
+    "needs": [
+      "L04-basics",
+      "L07-iterate",
+      "L08-collections",
+      "L10-multiplicative"
+    ],
+    "filter": "[.[] / \", \"]",
+    "input": [
+      "a, bc, def, ghij, jklmn, a,b, c,d, e,f",
+      "a,b,c,d, e,f,g,h"
+    ],
+    "expect": {
+      "o": [
+        [
+          [
+            "a",
+            "bc",
+            "def",
+            "ghij",
+            "jklmn",
+            "a,b",
+            "c,d",
+            "e,f"
+          ],
+          [
+            "a,b,c,d",
+            "e,f,g,h"
+          ]
+        ]
+      ]
+    },
+    "source": "tests/jq.test:1649"
+  },
+  {
+    "id": "L10-multiplicative.ex13",
+    "leaf": "L10-multiplicative",
+    "needs": [
+      "L04-basics",
+      "L08-collections",
+      "L10-multiplicative"
+    ],
+    "filter": "{\"k\": {\"a\": 1, \"b\": 2}} * .",
+    "input": {
+      "k": {
+        "a": 0,
+        "c": 3
+      }
+    },
+    "expect": {
+      "o": [
+        {
+          "k": {
+            "a": 0,
+            "b": 2,
+            "c": 3
+          }
+        }
+      ]
+    },
+    "source": "tests/jq.test:1751"
+  },
+  {
+    "id": "L10-multiplicative.ex14",
+    "leaf": "L10-multiplicative",
+    "needs": [
+      "L04-basics",
+      "L08-collections",
+      "L10-multiplicative"
+    ],
+    "filter": "{\"k\": {\"a\": 1, \"b\": 2}, \"hello\": {\"x\": 1}} * .",
+    "input": {
+      "k": {
+        "a": 0,
+        "c": 3
+      },
+      "hello": 1
+    },
+    "expect": {
+      "o": [
+        {
+          "k": {
+            "a": 0,
+            "b": 2,
+            "c": 3
+          },
+          "hello": 1
+        }
+      ]
+    },
+    "source": "tests/jq.test:1755"
+  },
+  {
+    "id": "L10-multiplicative.ex15",
+    "leaf": "L10-multiplicative",
+    "needs": [
+      "L04-basics",
+      "L08-collections",
+      "L10-multiplicative"
+    ],
+    "filter": "{\"k\": {\"a\": 1, \"b\": 2}, \"hello\": 1} * .",
+    "input": {
+      "k": {
+        "a": 0,
+        "c": 3
+      },
+      "hello": {
+        "x": 1
+      }
+    },
+    "expect": {
+      "o": [
+        {
+          "k": {
+            "a": 0,
+            "b": 2,
+            "c": 3
+          },
+          "hello": {
+            "x": 1
+          }
+        }
+      ]
+    },
+    "source": "tests/jq.test:1759"
+  },
+  {
+    "id": "L10-multiplicative.ex16",
+    "leaf": "L10-multiplicative",
+    "needs": [
+      "L04-basics",
+      "L08-collections",
+      "L10-multiplicative"
+    ],
+    "filter": "{\"a\": {\"b\": 1}, \"c\": {\"d\": 2}, \"e\": 5} * .",
+    "input": {
+      "a": {
+        "b": 2
+      },
+      "c": {
+        "d": 3,
+        "f": 9
+      }
+    },
+    "expect": {
+      "o": [
+        {
+          "a": {
+            "b": 2
+          },
+          "c": {
+            "d": 3,
+            "f": 9
+          },
+          "e": 5
+        }
+      ]
+    },
+    "source": "tests/jq.test:1763"
+  }
+]

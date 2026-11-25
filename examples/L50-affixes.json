@@ -1,0 +1,386 @@
+[
+  {
+    "id": "L50-affixes.ex1",
+    "leaf": "L50-affixes",
+    "needs": [
+      "L04-basics",
+      "L07-iterate",
+      "L08-collections",
+      "L12-call",
+      "L50-affixes"
+    ],
+    "filter": "[.[]|startswith(\"foo\")]",
+    "input": [
+      "fo",
+      "foo",
+      "barfoo",
+      "foobar",
+      "barfoob"
+    ],
+    "expect": {
+      "o": [
+        [
+          false,
+          true,
+          false,
+          true,
+          false
+        ]
+      ]
+    },
+    "source": "tests/jq.test:1504"
+  },
+  {
+    "id": "L50-affixes.ex2",
+    "leaf": "L50-affixes",
+    "needs": [
+      "L04-basics",
+      "L07-iterate",
+      "L08-collections",
+      "L12-call",
+      "L50-affixes"
+    ],
+    "filter": "[.[]|endswith(\"foo\")]",
+    "input": [
+      "fo",
+      "foo",
+      "barfoo",
+      "foobar",
+      "barfoob"
+    ],
+    "expect": {
+      "o": [
+        [
+          false,
+          true,
+          true,
+          false,
+          false
+        ]
+      ]
+    },
+    "source": "tests/jq.test:1508"
+  },
+  {
+    "id": "L50-affixes.ex3",
+    "leaf": "L50-affixes",
+    "needs": [
+      "L04-basics",
+      "L07-iterate",
+      "L08-collections",
+      "L12-call",
+      "L50-affixes"
+    ],
+    "filter": "[.[]|ltrimstr(\"foo\")]",
+    "input": [
+      "fo",
+      "foo",
+      "barfoo",
+      "foobar",
+      "afoo"
+    ],
+    "expect": {
+      "o": [
+        [
+          "fo",
+          "",
+          "barfoo",
+          "bar",
+          "afoo"
+        ]
+      ]
+    },
+    "source": "tests/jq.test:1520"
+  },
+  {
+    "id": "L50-affixes.ex4",
+    "leaf": "L50-affixes",
+    "needs": [
+      "L04-basics",
+      "L07-iterate",
+      "L08-collections",
+      "L12-call",
+      "L50-affixes"
+    ],
+    "filter": "[.[]|rtrimstr(\"foo\")]",
+    "input": [
+      "fo",
+      "foo",
+      "barfoo",
+      "foobar",
+      "foob"
+    ],
+    "expect": {
+      "o": [
+        [
+          "fo",
+          "",
+          "bar",
+          "foobar",
+          "foob"
+        ]
+      ]
+    },
+    "source": "tests/jq.test:1524"
+  },
+  {
+    "id": "L50-affixes.ex5",
+    "leaf": "L50-affixes",
+    "needs": [
+      "L04-basics",
+      "L07-iterate",
+      "L08-collections",
+      "L12-call",
+      "L50-affixes"
+    ],
+    "filter": "[.[]|trimstr(\"foo\")]",
+    "input": [
+      "fo",
+      "foo",
+      "barfoo",
+      "foobarfoo",
+      "foob"
+    ],
+    "expect": {
+      "o": [
+        [
+          "fo",
+          "",
+          "bar",
+          "bar",
+          "b"
+        ]
+      ]
+    },
+    "source": "tests/jq.test:1528"
+  },
+  {
+    "id": "L50-affixes.ex6",
+    "leaf": "L50-affixes",
+    "needs": [
+      "L04-basics",
+      "L07-iterate",
+      "L08-collections",
+      "L12-call",
+      "L50-affixes"
+    ],
+    "filter": "[.[]|ltrimstr(\"\")]",
+    "input": [
+      "a",
+      "xx",
+      ""
+    ],
+    "expect": {
+      "o": [
+        [
+          "a",
+          "xx",
+          ""
+        ]
+      ]
+    },
+    "source": "tests/jq.test:1532"
+  },
+  {
+    "id": "L50-affixes.ex7",
+    "leaf": "L50-affixes",
+    "needs": [
+      "L04-basics",
+      "L07-iterate",
+      "L08-collections",
+      "L12-call",
+      "L50-affixes"
+    ],
+    "filter": "[.[]|rtrimstr(\"\")]",
+    "input": [
+      "a",
+      "xx",
+      ""
+    ],
+    "expect": {
+      "o": [
+        [
+          "a",
+          "xx",
+          ""
+        ]
+      ]
+    },
+    "source": "tests/jq.test:1536"
+  },
+  {
+    "id": "L50-affixes.ex8",
+    "leaf": "L50-affixes",
+    "needs": [
+      "L04-basics",
+      "L07-iterate",
+      "L08-collections",
+      "L12-call",
+      "L50-affixes"
+    ],
+    "filter": "[.[]|trimstr(\"\")]",
+    "input": [
+      "a",
+      "xx",
+      ""
+    ],
+    "expect": {
+      "o": [
+        [
+          "a",
+          "xx",
+          ""
+        ]
+      ]
+    },
+    "source": "tests/jq.test:1540"
+  },
+  {
+    "id": "L50-affixes.ex9",
+    "leaf": "L50-affixes",
+    "needs": [
+      "L04-basics",
+      "L12-call",
+      "L15-try",
+      "L50-affixes"
+    ],
+    "filter": "try ltrimstr(1) catch \"x\", try rtrimstr(1) catch \"x\" | \"ok\"",
+    "input": "hi",
+    "expect": {
+      "o": [
+        "ok",
+        "ok"
+      ]
+    },
+    "source": "tests/jq.test:2504"
+  },
+  {
+    "id": "L50-affixes.ex10",
+    "leaf": "L50-affixes",
+    "needs": [
+      "L04-basics",
+      "L12-call",
+      "L15-try",
+      "L50-affixes"
+    ],
+    "filter": "try ltrimstr(\"x\") catch \"x\", try rtrimstr(\"x\") catch \"x\" | \"ok\"",
+    "input": {
+      "hey": []
+    },
+    "expect": {
+      "o": [
+        "ok",
+        "ok"
+      ]
+    },
+    "source": "tests/jq.test:2509"
+  },
+  {
+    "id": "L50-affixes.ex11",
+    "leaf": "L50-affixes",
+    "needs": [
+      "L04-basics",
+      "L05-vars",
+      "L07-iterate",
+      "L08-collections",
+      "L12-call",
+      "L15-try",
+      "L24-destructure",
+      "L50-affixes"
+    ],
+    "filter": ".[] as [$x, $y] | try [\"ok\", ($x | ltrimstr($y))] catch [\"ko\", .]",
+    "input": [
+      [
+        "hi",
+        1
+      ],
+      [
+        1,
+        "hi"
+      ],
+      [
+        "hi",
+        "hi"
+      ],
+      [
+        1,
+        1
+      ]
+    ],
+    "expect": {
+      "o": [
+        [
+          "ko",
+          "startswith() requires string inputs"
+        ],
+        [
+          "ko",
+          "startswith() requires string inputs"
+        ],
+        [
+          "ok",
+          ""
+        ],
+        [
+          "ko",
+          "startswith() requires string inputs"
+        ]
+      ]
+    },
+    "source": "tests/jq.test:2516"
+  },
+  {
+    "id": "L50-affixes.ex12",
+    "leaf": "L50-affixes",
+    "needs": [
+      "L04-basics",
+      "L05-vars",
+      "L07-iterate",
+      "L08-collections",
+      "L12-call",
+      "L15-try",
+      "L24-destructure",
+      "L50-affixes"
+    ],
+    "filter": ".[] as [$x, $y] | try [\"ok\", ($x | rtrimstr($y))] catch [\"ko\", .]",
+    "input": [
+      [
+        "hi",
+        1
+      ],
+      [
+        1,
+        "hi"
+      ],
+      [
+        "hi",
+        "hi"
+      ],
+      [
+        1,
+        1
+      ]
+    ],
+    "expect": {
+      "o": [
+        [
+          "ko",
+          "endswith() requires string inputs"
+        ],
+        [
+          "ko",
+          "endswith() requires string inputs"
+        ],
+        [
+          "ok",
+          ""
+        ],
+        [
+          "ko",
+          "endswith() requires string inputs"
+        ]
+      ]
+    },
+    "source": "tests/jq.test:2523"
+  }
+]

@@ -1,0 +1,105 @@
+[
+  {
+    "id": "L65-math-elementary.ex1",
+    "leaf": "L65-math-elementary",
+    "needs": [
+      "L04-basics",
+      "L10-multiplicative",
+      "L12-call",
+      "L64-math-rounding",
+      "L65-math-elementary"
+    ],
+    "filter": "atan * 4 * 1000000|floor / 1000000",
+    "input": 1,
+    "expect": {
+      "o": [
+        3.141592
+      ]
+    },
+    "source": "tests/jq.test:847"
+  },
+  {
+    "id": "L65-math-elementary.ex2",
+    "leaf": "L65-math-elementary",
+    "needs": [
+      "L04-basics",
+      "L08-collections",
+      "L10-multiplicative",
+      "L12-call",
+      "L34-range",
+      "L64-math-rounding",
+      "L65-math-elementary"
+    ],
+    "filter": "[(3.141592 / 2) * (range(0;20) / 20)|cos * 1000000|floor / 1000000]",
+    "input": null,
+    "expect": {
+      "o": [
+        [
+          1,
+          0.996917,
+          0.987688,
+          0.972369,
+          0.951056,
+          0.923879,
+          0.891006,
+          0.85264,
+          0.809017,
+          0.760406,
+          0.707106,
+          0.649448,
+          0.587785,
+          0.522498,
+          0.45399,
+          0.382683,
+          0.309017,
+          0.233445,
+          0.156434,
+          0.078459
+        ]
+      ]
+    },
+    "source": "tests/jq.test:851"
+  },
+  {
+    "id": "L65-math-elementary.ex3",
+    "leaf": "L65-math-elementary",
+    "needs": [
+      "L04-basics",
+      "L08-collections",
+      "L10-multiplicative",
+      "L12-call",
+      "L34-range",
+      "L64-math-rounding",
+      "L65-math-elementary"
+    ],
+    "filter": "[(3.141592 / 2) * (range(0;20) / 20)|sin * 1000000|floor / 1000000]",
+    "input": null,
+    "expect": {
+      "o": [
+        [
+          0,
+          0.078459,
+          0.156434,
+          0.233445,
+          0.309016,
+          0.382683,
+          0.45399,
+          0.522498,
+          0.587785,
+          0.649447,
+          0.707106,
+          0.760405,
+          0.809016,
+          0.85264,
+          0.891006,
+          0.923879,
+          0.951056,
+          0.972369,
+          0.987688,
+          0.996917
+        ]
+      ]
+    },
+    "source": "tests/jq.test:855"
+  }
+]

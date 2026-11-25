@@ -1,0 +1,228 @@
+[
+  {
+    "id": "L35-limit-skip.ex1",
+    "leaf": "L35-limit-skip",
+    "needs": [
+      "L04-basics",
+      "L07-iterate",
+      "L08-collections",
+      "L12-call",
+      "L35-limit-skip"
+    ],
+    "filter": "[limit(3; .[])]",
+    "input": [
+      11,
+      22,
+      33,
+      44,
+      55,
+      66,
+      77,
+      88,
+      99
+    ],
+    "expect": {
+      "o": [
+        [
+          11,
+          22,
+          33
+        ]
+      ]
+    },
+    "source": "tests/jq.test:361"
+  },
+  {
+    "id": "L35-limit-skip.ex2",
+    "leaf": "L35-limit-skip",
+    "needs": [
+      "L04-basics",
+      "L08-collections",
+      "L12-call",
+      "L15-try",
+      "L35-limit-skip"
+    ],
+    "filter": "[limit(0; error)]",
+    "input": "badness",
+    "expect": {
+      "o": [
+        []
+      ]
+    },
+    "source": "tests/jq.test:365"
+  },
+  {
+    "id": "L35-limit-skip.ex3",
+    "leaf": "L35-limit-skip",
+    "needs": [
+      "L04-basics",
+      "L08-collections",
+      "L12-call",
+      "L15-try",
+      "L35-limit-skip"
+    ],
+    "filter": "[limit(1; 1, error)]",
+    "input": "badness",
+    "expect": {
+      "o": [
+        [
+          1
+        ]
+      ]
+    },
+    "source": "tests/jq.test:369"
+  },
+  {
+    "id": "L35-limit-skip.ex4",
+    "leaf": "L35-limit-skip",
+    "needs": [
+      "L04-basics",
+      "L09-additive",
+      "L12-call",
+      "L15-try",
+      "L35-limit-skip"
+    ],
+    "filter": "try limit(-1; error) catch .",
+    "input": null,
+    "expect": {
+      "o": [
+        "limit doesn't support negative count"
+      ]
+    },
+    "source": "tests/jq.test:373"
+  },
+  {
+    "id": "L35-limit-skip.ex5",
+    "leaf": "L35-limit-skip",
+    "needs": [
+      "L04-basics",
+      "L07-iterate",
+      "L08-collections",
+      "L12-call",
+      "L35-limit-skip"
+    ],
+    "filter": "[skip(3; .[])]",
+    "input": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9
+    ],
+    "expect": {
+      "o": [
+        [
+          4,
+          5,
+          6,
+          7,
+          8,
+          9
+        ]
+      ]
+    },
+    "source": "tests/jq.test:377"
+  },
+  {
+    "id": "L35-limit-skip.ex6",
+    "leaf": "L35-limit-skip",
+    "needs": [
+      "L04-basics",
+      "L07-iterate",
+      "L08-collections",
+      "L12-call",
+      "L35-limit-skip"
+    ],
+    "filter": "[skip(0,2,3,4; .[])]",
+    "input": [
+      1,
+      2,
+      3
+    ],
+    "expect": {
+      "o": [
+        [
+          1,
+          2,
+          3,
+          3
+        ]
+      ]
+    },
+    "source": "tests/jq.test:381"
+  },
+  {
+    "id": "L35-limit-skip.ex7",
+    "leaf": "L35-limit-skip",
+    "needs": [
+      "L04-basics",
+      "L07-iterate",
+      "L08-collections",
+      "L12-call",
+      "L35-limit-skip"
+    ],
+    "filter": "[skip(3; .[])]",
+    "input": [],
+    "expect": {
+      "o": [
+        []
+      ]
+    },
+    "source": "tests/jq.test:385"
+  },
+  {
+    "id": "L35-limit-skip.ex8",
+    "leaf": "L35-limit-skip",
+    "needs": [
+      "L04-basics",
+      "L09-additive",
+      "L12-call",
+      "L15-try",
+      "L35-limit-skip"
+    ],
+    "filter": "try skip(-1; error) catch .",
+    "input": null,
+    "expect": {
+      "o": [
+        "skip doesn't support negative count"
+      ]
+    },
+    "source": "tests/jq.test:389"
+  },
+  {
+    "id": "L35-limit-skip.ex9",
+    "leaf": "L35-limit-skip",
+    "needs": [
+      "L04-basics",
+      "L08-collections",
+      "L12-call",
+      "L34-range",
+      "L35-limit-skip"
+    ],
+    "filter": "[limit(5,7; range(9))]",
+    "input": null,
+    "expect": {
+      "o": [
+        [
+          0,
+          1,
+          2,
+          3,
+          4,
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6
+        ]
+      ]
+    },
+    "source": "tests/jq.test:420"
+  }
+]

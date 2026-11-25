@@ -1,0 +1,250 @@
+[
+  {
+    "id": "L26-paths.ex1",
+    "leaf": "L26-paths",
+    "needs": [
+      "L04-basics",
+      "L06-access",
+      "L12-call",
+      "L26-paths"
+    ],
+    "filter": "path(.foo[0,1])",
+    "input": null,
+    "expect": {
+      "o": [
+        [
+          "foo",
+          0
+        ],
+        [
+          "foo",
+          1
+        ]
+      ]
+    },
+    "source": "tests/jq.test:1110"
+  },
+  {
+    "id": "L26-paths.ex2",
+    "leaf": "L26-paths",
+    "needs": [
+      "L04-basics",
+      "L07-iterate",
+      "L11-compare",
+      "L12-call",
+      "L20-map-select",
+      "L26-paths"
+    ],
+    "filter": "path(.[] | select(.>3))",
+    "input": [
+      1,
+      5,
+      3
+    ],
+    "expect": {
+      "o": [
+        [
+          1
+        ]
+      ]
+    },
+    "source": "tests/jq.test:1115"
+  },
+  {
+    "id": "L26-paths.ex3",
+    "leaf": "L26-paths",
+    "needs": [
+      "L04-basics",
+      "L12-call",
+      "L26-paths"
+    ],
+    "filter": "path(.)",
+    "input": 42,
+    "expect": {
+      "o": [
+        []
+      ]
+    },
+    "source": "tests/jq.test:1119"
+  },
+  {
+    "id": "L26-paths.ex4",
+    "leaf": "L26-paths",
+    "needs": [
+      "L04-basics",
+      "L06-access",
+      "L11-compare",
+      "L12-call",
+      "L15-try",
+      "L20-map-select",
+      "L26-paths"
+    ],
+    "filter": "try path(.a | map(select(.b == 0))) catch .",
+    "input": {
+      "a": [
+        {
+          "b": 0
+        }
+      ]
+    },
+    "expect": {
+      "o": [
+        "Invalid path expression with result [{\"b\":0}]"
+      ]
+    },
+    "source": "tests/jq.test:1123"
+  },
+  {
+    "id": "L26-paths.ex5",
+    "leaf": "L26-paths",
+    "needs": [
+      "L04-basics",
+      "L06-access",
+      "L11-compare",
+      "L12-call",
+      "L15-try",
+      "L20-map-select",
+      "L26-paths"
+    ],
+    "filter": "try path(.a | map(select(.b == 0)) | .[0]) catch .",
+    "input": {
+      "a": [
+        {
+          "b": 0
+        }
+      ]
+    },
+    "expect": {
+      "o": [
+        "Invalid path expression near attempt to access element 0 of [{\"b\":0}]"
+      ]
+    },
+    "source": "tests/jq.test:1127"
+  },
+  {
+    "id": "L26-paths.ex6",
+    "leaf": "L26-paths",
+    "needs": [
+      "L04-basics",
+      "L06-access",
+      "L11-compare",
+      "L12-call",
+      "L15-try",
+      "L20-map-select",
+      "L26-paths"
+    ],
+    "filter": "try path(.a | map(select(.b == 0)) | .c) catch .",
+    "input": {
+      "a": [
+        {
+          "b": 0
+        }
+      ]
+    },
+    "expect": {
+      "o": [
+        "Invalid path expression near attempt to access element \"c\" of [{\"b\":0}]"
+      ]
+    },
+    "source": "tests/jq.test:1131"
+  },
+  {
+    "id": "L26-paths.ex7",
+    "leaf": "L26-paths",
+    "needs": [
+      "L04-basics",
+      "L06-access",
+      "L07-iterate",
+      "L11-compare",
+      "L12-call",
+      "L15-try",
+      "L20-map-select",
+      "L26-paths"
+    ],
+    "filter": "try path(.a | map(select(.b == 0)) | .[]) catch .",
+    "input": {
+      "a": [
+        {
+          "b": 0
+        }
+      ]
+    },
+    "expect": {
+      "o": [
+        "Invalid path expression near attempt to iterate through [{\"b\":0}]"
+      ]
+    },
+    "source": "tests/jq.test:1135"
+  },
+  {
+    "id": "L26-paths.ex8",
+    "leaf": "L26-paths",
+    "needs": [
+      "L04-basics",
+      "L06-access",
+      "L12-call",
+      "L26-paths"
+    ],
+    "filter": "path(.a[path(.b)[0]])",
+    "input": {
+      "a": {
+        "b": 0
+      }
+    },
+    "expect": {
+      "o": [
+        [
+          "a",
+          "b"
+        ]
+      ]
+    },
+    "source": "tests/jq.test:1139"
+  },
+  {
+    "id": "L26-paths.ex9",
+    "leaf": "L26-paths",
+    "needs": [
+      "L04-basics",
+      "L08-collections",
+      "L12-call",
+      "L26-paths"
+    ],
+    "filter": "[paths]",
+    "input": [
+      1,
+      [
+        [],
+        {
+          "a": 2
+        }
+      ]
+    ],
+    "expect": {
+      "o": [
+        [
+          [
+            0
+          ],
+          [
+            1
+          ],
+          [
+            1,
+            0
+          ],
+          [
+            1,
+            1
+          ],
+          [
+            1,
+            1,
+            "a"
+          ]
+        ]
+      ]
+    },
+    "source": "tests/jq.test:1143"
+  }
+]

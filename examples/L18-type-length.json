@@ -1,0 +1,94 @@
+[
+  {
+    "id": "L18-type-length.ex1",
+    "leaf": "L18-type-length",
+    "needs": [
+      "L04-basics",
+      "L07-iterate",
+      "L08-collections",
+      "L12-call",
+      "L18-type-length"
+    ],
+    "filter": "[.[] | length]",
+    "input": [
+      [],
+      {},
+      [
+        1,
+        2
+      ],
+      {
+        "a": 42
+      },
+      "asdf",
+      "μ"
+    ],
+    "expect": {
+      "o": [
+        [
+          0,
+          0,
+          2,
+          1,
+          4,
+          1
+        ]
+      ]
+    },
+    "source": "tests/jq.test:737"
+  },
+  {
+    "id": "L18-type-length.ex2",
+    "leaf": "L18-type-length",
+    "needs": [
+      "L04-basics",
+      "L12-call",
+      "L18-type-length"
+    ],
+    "filter": "utf8bytelength",
+    "input": "asdfμ",
+    "expect": {
+      "o": [
+        6
+      ]
+    },
+    "source": "tests/jq.test:741"
+  },
+  {
+    "id": "L18-type-length.ex3",
+    "leaf": "L18-type-length",
+    "needs": [
+      "L04-basics",
+      "L07-iterate",
+      "L08-collections",
+      "L12-call",
+      "L15-try",
+      "L18-type-length"
+    ],
+    "filter": "[.[] | try utf8bytelength catch .]",
+    "input": [
+      [],
+      {},
+      [
+        1,
+        2
+      ],
+      55,
+      true,
+      false
+    ],
+    "expect": {
+      "o": [
+        [
+          "array ([]) only strings have UTF-8 byte length",
+          "object ({}) only strings have UTF-8 byte length",
+          "array ([1,2]) only strings have UTF-8 byte length",
+          "number (55) only strings have UTF-8 byte length",
+          "boolean (true) only strings have UTF-8 byte length",
+          "boolean (false) only strings have UTF-8 byte length"
+        ]
+      ]
+    },
+    "source": "tests/jq.test:745"
+  }
+]

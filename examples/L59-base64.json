@@ -1,0 +1,64 @@
+[
+  {
+    "id": "L59-base64.ex1",
+    "leaf": "L59-base64",
+    "needs": [
+      "L04-basics",
+      "L08-collections",
+      "L57-formats",
+      "L58-formats-tabular",
+      "L59-base64"
+    ],
+    "filter": "@text,@json,([1,.]|@csv,@tsv),@html,(@uri|.,@urid),@sh,(@base64|.,@base64d)",
+    "input": "!()<>&'\"\t",
+    "expect": {
+      "o": [
+        "!()<>&'\"\t",
+        "\"!()<>&'\\\"\\t\"",
+        "1,\"!()<>&'\"\"\t\"",
+        "1\t!()<>&'\"\\t",
+        "!()&lt;&gt;&amp;&apos;&quot;\t",
+        "%21%28%29%3C%3E%26%27%22%09",
+        "!()<>&'\"\t",
+        "'!()<>&'\\''\"\t'",
+        "ISgpPD4mJyIJ",
+        "!()<>&'\"\t"
+      ]
+    },
+    "source": "tests/jq.test:72"
+  },
+  {
+    "id": "L59-base64.ex2",
+    "leaf": "L59-base64",
+    "needs": [
+      "L04-basics",
+      "L57-formats",
+      "L59-base64"
+    ],
+    "filter": "@base64",
+    "input": "foóbar\n",
+    "expect": {
+      "o": [
+        "Zm/Ds2Jhcgo="
+      ]
+    },
+    "source": "tests/jq.test:86"
+  },
+  {
+    "id": "L59-base64.ex3",
+    "leaf": "L59-base64",
+    "needs": [
+      "L04-basics",
+      "L57-formats",
+      "L59-base64"
+    ],
+    "filter": "@base64d",
+    "input": "Zm/Ds2Jhcgo=",
+    "expect": {
+      "o": [
+        "foóbar\n"
+      ]
+    },
+    "source": "tests/jq.test:90"
+  }
+]

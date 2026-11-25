@@ -1,0 +1,178 @@
+[
+  {
+    "id": "L12-call.ex1",
+    "leaf": "L12-call",
+    "needs": [
+      "L04-basics",
+      "L12-call"
+    ],
+    "filter": "true",
+    "input": null,
+    "expect": {
+      "o": [
+        true
+      ]
+    },
+    "source": "tests/jq.test:8"
+  },
+  {
+    "id": "L12-call.ex2",
+    "leaf": "L12-call",
+    "needs": [
+      "L04-basics",
+      "L12-call"
+    ],
+    "filter": "false",
+    "input": null,
+    "expect": {
+      "o": [
+        false
+      ]
+    },
+    "source": "tests/jq.test:12"
+  },
+  {
+    "id": "L12-call.ex3",
+    "leaf": "L12-call",
+    "needs": [
+      "L04-basics",
+      "L12-call"
+    ],
+    "filter": "null",
+    "input": 42,
+    "expect": {
+      "o": [
+        null
+      ]
+    },
+    "source": "tests/jq.test:16"
+  },
+  {
+    "id": "L12-call.ex4",
+    "leaf": "L12-call",
+    "needs": [
+      "L04-basics",
+      "L09-additive",
+      "L12-call"
+    ],
+    "filter": ".+null",
+    "input": {
+      "a": 42
+    },
+    "expect": {
+      "o": [
+        {
+          "a": 42
+        }
+      ]
+    },
+    "source": "tests/jq.test:601"
+  },
+  {
+    "id": "L12-call.ex5",
+    "leaf": "L12-call",
+    "needs": [
+      "L04-basics",
+      "L09-additive",
+      "L12-call"
+    ],
+    "filter": "null+.",
+    "input": null,
+    "expect": {
+      "o": [
+        null
+      ]
+    },
+    "source": "tests/jq.test:605"
+  },
+  {
+    "id": "L12-call.ex6",
+    "leaf": "L12-call",
+    "needs": [
+      "L04-basics",
+      "L08-collections",
+      "L12-call"
+    ],
+    "filter": "[1,2,empty,3,empty,4]",
+    "input": null,
+    "expect": {
+      "o": [
+        [
+          1,
+          2,
+          3,
+          4
+        ]
+      ]
+    },
+    "source": "tests/jq.test:754"
+  },
+  {
+    "id": "L12-call.ex7",
+    "leaf": "L12-call",
+    "needs": [
+      "L04-basics",
+      "L12-call"
+    ],
+    "filter": "true",
+    "input": [
+      1
+    ],
+    "expect": {
+      "o": [
+        true
+      ]
+    },
+    "source": "tests/jq.test:816"
+  },
+  {
+    "id": "L12-call.ex8",
+    "leaf": "L12-call",
+    "needs": [
+      "L04-basics",
+      "L12-call"
+    ],
+    "filter": "null,1,null",
+    "input": "hello",
+    "expect": {
+      "o": [
+        null,
+        1,
+        null
+      ]
+    },
+    "source": "tests/jq.test:820"
+  },
+  {
+    "id": "L12-call.ex9",
+    "leaf": "L12-call",
+    "needs": [
+      "L04-basics",
+      "L07-iterate",
+      "L08-collections",
+      "L12-call"
+    ],
+    "filter": "[.[] | not]",
+    "input": [
+      1,
+      0,
+      false,
+      null,
+      true,
+      "hello"
+    ],
+    "expect": {
+      "o": [
+        [
+          false,
+          false,
+          true,
+          true,
+          false,
+          false
+        ]
+      ]
+    },
+    "source": "tests/jq.test:1385"
+  }
+]

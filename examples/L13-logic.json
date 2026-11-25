@@ -1,0 +1,53 @@
+[
+  {
+    "id": "L13-logic.ex1",
+    "leaf": "L13-logic",
+    "needs": [
+      "L04-basics",
+      "L06-access",
+      "L07-iterate",
+      "L08-collections",
+      "L13-logic"
+    ],
+    "filter": ".[] | [.[0] and .[1], .[0] or .[1]]",
+    "input": [
+      [
+        true,
+        []
+      ],
+      [
+        false,
+        1
+      ],
+      [
+        42,
+        null
+      ],
+      [
+        null,
+        false
+      ]
+    ],
+    "expect": {
+      "o": [
+        [
+          true,
+          true
+        ],
+        [
+          false,
+          true
+        ],
+        [
+          false,
+          true
+        ],
+        [
+          false,
+          false
+        ]
+      ]
+    },
+    "source": "tests/jq.test:1378"
+  }
+]

@@ -1,0 +1,291 @@
+[
+  {
+    "id": "L62-ieee.ex1",
+    "leaf": "L62-ieee",
+    "needs": [
+      "L04-basics",
+      "L08-collections",
+      "L09-additive",
+      "L10-multiplicative",
+      "L12-call",
+      "L62-ieee"
+    ],
+    "filter": "[(infinite, -infinite) % (1, -1, infinite)]",
+    "input": null,
+    "expect": {
+      "o": [
+        [
+          0,
+          0,
+          0,
+          0,
+          0,
+          -1
+        ]
+      ]
+    },
+    "source": "tests/jq.test:689"
+  },
+  {
+    "id": "L62-ieee.ex2",
+    "leaf": "L62-ieee",
+    "needs": [
+      "L04-basics",
+      "L08-collections",
+      "L10-multiplicative",
+      "L12-call",
+      "L62-ieee"
+    ],
+    "filter": "[nan % 1, 1 % nan | isnan]",
+    "input": null,
+    "expect": {
+      "o": [
+        [
+          true,
+          true
+        ]
+      ]
+    },
+    "source": "tests/jq.test:693"
+  },
+  {
+    "id": "L62-ieee.ex3",
+    "leaf": "L62-ieee",
+    "needs": [
+      "L04-basics",
+      "L06-access",
+      "L12-call",
+      "L28-setpath-del",
+      "L62-ieee"
+    ],
+    "filter": "del(.[nan])",
+    "input": [
+      1,
+      2,
+      3
+    ],
+    "expect": {
+      "o": [
+        [
+          1,
+          2,
+          3
+        ]
+      ]
+    },
+    "source": "tests/jq.test:1188"
+  },
+  {
+    "id": "L62-ieee.ex4",
+    "leaf": "L62-ieee",
+    "needs": [
+      "L04-basics",
+      "L06-access",
+      "L12-call",
+      "L28-setpath-del",
+      "L62-ieee"
+    ],
+    "filter": "del(.[nan,nan])",
+    "input": [
+      1,
+      2,
+      3
+    ],
+    "expect": {
+      "o": [
+        [
+          1,
+          2,
+          3
+        ]
+      ]
+    },
+    "source": "tests/jq.test:1192"
+  },
+  {
+    "id": "L62-ieee.ex5",
+    "leaf": "L62-ieee",
+    "needs": [
+      "L04-basics",
+      "L08-collections",
+      "L09-additive",
+      "L10-multiplicative",
+      "L12-call",
+      "L62-ieee"
+    ],
+    "filter": "[. * (nan,-nan)]",
+    "input": "abc",
+    "expect": {
+      "o": [
+        [
+          null,
+          null
+        ]
+      ]
+    },
+    "source": "tests/jq.test:1629"
+  },
+  {
+    "id": "L62-ieee.ex6",
+    "leaf": "L62-ieee",
+    "needs": [
+      "L04-basics",
+      "L12-call",
+      "L19-keys-has",
+      "L62-ieee"
+    ],
+    "filter": "has(nan)",
+    "input": [
+      0,
+      1,
+      2
+    ],
+    "expect": {
+      "o": [
+        false
+      ]
+    },
+    "source": "tests/jq.test:1733"
+  },
+  {
+    "id": "L62-ieee.ex7",
+    "leaf": "L62-ieee",
+    "needs": [
+      "L04-basics",
+      "L12-call",
+      "L49-fromjson",
+      "L62-ieee"
+    ],
+    "filter": "fromjson | isnan",
+    "input": "nan",
+    "expect": {
+      "o": [
+        true
+      ]
+    },
+    "source": "tests/jq.test:2315"
+  },
+  {
+    "id": "L62-ieee.ex8",
+    "leaf": "L62-ieee",
+    "needs": [
+      "L04-basics",
+      "L07-iterate",
+      "L12-call",
+      "L15-try",
+      "L49-fromjson",
+      "L62-ieee"
+    ],
+    "filter": ".[] | try (fromjson | isnan) catch .",
+    "input": [
+      "NaN",
+      "-NaN",
+      "NaN1",
+      "NaN10",
+      "NaN100",
+      "NaN1000",
+      "NaN10000",
+      "NaN100000"
+    ],
+    "expect": {
+      "o": [
+        true,
+        true,
+        "Invalid numeric literal at EOF at line 1, column 4 (while parsing 'NaN1')",
+        "Invalid numeric literal at EOF at line 1, column 5 (while parsing 'NaN10')",
+        "Invalid numeric literal at EOF at line 1, column 6 (while parsing 'NaN100')",
+        "Invalid numeric literal at EOF at line 1, column 7 (while parsing 'NaN1000')",
+        "Invalid numeric literal at EOF at line 1, column 8 (while parsing 'NaN10000')",
+        "Invalid numeric literal at EOF at line 1, column 9 (while parsing 'NaN100000')"
+      ]
+    },
+    "source": "tests/jq.test:2324"
+  },
+  {
+    "id": "L62-ieee.ex9",
+    "leaf": "L62-ieee",
+    "needs": [
+      "L04-basics",
+      "L06-access",
+      "L08-collections",
+      "L12-call",
+      "L34-range",
+      "L62-ieee"
+    ],
+    "filter": "[range(3)] | .[nan:1]",
+    "input": null,
+    "expect": {
+      "o": [
+        [
+          0
+        ]
+      ]
+    },
+    "source": "tests/jq.test:2463"
+  },
+  {
+    "id": "L62-ieee.ex10",
+    "leaf": "L62-ieee",
+    "needs": [
+      "L04-basics",
+      "L06-access",
+      "L08-collections",
+      "L12-call",
+      "L34-range",
+      "L62-ieee"
+    ],
+    "filter": "[range(3)] | .[1:nan]",
+    "input": null,
+    "expect": {
+      "o": [
+        [
+          1,
+          2
+        ]
+      ]
+    },
+    "source": "tests/jq.test:2467"
+  },
+  {
+    "id": "L62-ieee.ex11",
+    "leaf": "L62-ieee",
+    "needs": [
+      "L04-basics",
+      "L06-access",
+      "L08-collections",
+      "L12-call",
+      "L34-range",
+      "L62-ieee"
+    ],
+    "filter": "[range(3)] | .[nan]",
+    "input": null,
+    "expect": {
+      "o": [
+        null
+      ]
+    },
+    "source": "tests/jq.test:2471"
+  },
+  {
+    "id": "L62-ieee.ex12",
+    "leaf": "L62-ieee",
+    "needs": [
+      "L04-basics",
+      "L06-access",
+      "L08-collections",
+      "L12-call",
+      "L15-try",
+      "L30-assign",
+      "L34-range",
+      "L62-ieee"
+    ],
+    "filter": "try ([range(3)] | .[nan] = 9) catch .",
+    "input": null,
+    "expect": {
+      "o": [
+        "Cannot set array element at NaN index"
+      ]
+    },
+    "source": "tests/jq.test:2475"
+  }
+]

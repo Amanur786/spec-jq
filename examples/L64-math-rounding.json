@@ -1,0 +1,159 @@
+[
+  {
+    "id": "L64-math-rounding.ex1",
+    "leaf": "L64-math-rounding",
+    "needs": [
+      "L04-basics",
+      "L07-iterate",
+      "L08-collections",
+      "L12-call",
+      "L64-math-rounding"
+    ],
+    "filter": "[.[]|floor]",
+    "input": [
+      -1.1,
+      1.1,
+      1.9
+    ],
+    "expect": {
+      "o": [
+        [
+          -2,
+          1,
+          1
+        ]
+      ]
+    },
+    "source": "tests/jq.test:830"
+  },
+  {
+    "id": "L64-math-rounding.ex2",
+    "leaf": "L64-math-rounding",
+    "needs": [
+      "L04-basics",
+      "L07-iterate",
+      "L08-collections",
+      "L12-call",
+      "L64-math-rounding"
+    ],
+    "filter": "[.[]|sqrt]",
+    "input": [
+      4,
+      9
+    ],
+    "expect": {
+      "o": [
+        [
+          2,
+          3
+        ]
+      ]
+    },
+    "source": "tests/jq.test:834"
+  },
+  {
+    "id": "L64-math-rounding.ex3",
+    "leaf": "L64-math-rounding",
+    "needs": [
+      "L04-basics",
+      "L05-vars",
+      "L09-additive",
+      "L10-multiplicative",
+      "L12-call",
+      "L18-type-length",
+      "L20-map-select",
+      "L33-add-any-all",
+      "L64-math-rounding"
+    ],
+    "filter": "(add / length) as $m | map((. - $m) as $d | $d * $d) | add / length | sqrt",
+    "input": [
+      2,
+      4,
+      4,
+      4,
+      5,
+      5,
+      7,
+      9
+    ],
+    "expect": {
+      "o": [
+        2
+      ]
+    },
+    "source": "tests/jq.test:838"
+  },
+  {
+    "id": "L64-math-rounding.ex4",
+    "leaf": "L64-math-rounding",
+    "needs": [
+      "L04-basics",
+      "L12-call",
+      "L64-math-rounding"
+    ],
+    "filter": "abs",
+    "input": "abc",
+    "expect": {
+      "o": [
+        "abc"
+      ]
+    },
+    "source": "tests/jq.test:2250"
+  },
+  {
+    "id": "L64-math-rounding.ex5",
+    "leaf": "L64-math-rounding",
+    "needs": [
+      "L04-basics",
+      "L12-call",
+      "L20-map-select",
+      "L64-math-rounding"
+    ],
+    "filter": "map(abs)",
+    "input": [
+      0,
+      0,
+      -10,
+      -1.1
+    ],
+    "expect": {
+      "o": [
+        [
+          0,
+          0,
+          10,
+          1.1
+        ]
+      ]
+    },
+    "source": "tests/jq.test:2254"
+  },
+  {
+    "id": "L64-math-rounding.ex6",
+    "leaf": "L64-math-rounding",
+    "needs": [
+      "L04-basics",
+      "L12-call",
+      "L20-map-select",
+      "L64-math-rounding"
+    ],
+    "filter": "map(fabs)",
+    "input": [
+      0,
+      0,
+      -10,
+      -1.1
+    ],
+    "expect": {
+      "o": [
+        [
+          0,
+          0,
+          10,
+          1.1
+        ]
+      ]
+    },
+    "source": "tests/jq.test:2258"
+  }
+]

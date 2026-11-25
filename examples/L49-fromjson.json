@@ -1,0 +1,89 @@
+[
+  {
+    "id": "L49-fromjson.ex1",
+    "leaf": "L49-fromjson",
+    "needs": [
+      "L04-basics",
+      "L07-iterate",
+      "L08-collections",
+      "L12-call",
+      "L48-convert",
+      "L49-fromjson"
+    ],
+    "filter": "[.[]|tojson|fromjson]",
+    "input": [
+      "foo",
+      1,
+      [
+        "a",
+        1,
+        "b",
+        2,
+        {
+          "foo": "bar"
+        }
+      ]
+    ],
+    "expect": {
+      "o": [
+        [
+          "foo",
+          1,
+          [
+            "a",
+            1,
+            "b",
+            2,
+            {
+              "foo": "bar"
+            }
+          ]
+        ]
+      ]
+    },
+    "source": "tests/jq.test:106"
+  },
+  {
+    "id": "L49-fromjson.ex2",
+    "leaf": "L49-fromjson",
+    "needs": [
+      "L04-basics",
+      "L12-call",
+      "L15-try",
+      "L49-fromjson"
+    ],
+    "filter": "try fromjson catch .",
+    "input": "{'a': 123}",
+    "expect": {
+      "o": [
+        "Invalid string literal; expected \", but got ' at line 1, column 5 (while parsing '{'a': 123}')"
+      ]
+    },
+    "source": "tests/jq.test:2498"
+  },
+  {
+    "id": "L49-fromjson.ex3",
+    "leaf": "L49-fromjson",
+    "needs": [
+      "L04-basics",
+      "L05-vars",
+      "L08-collections",
+      "L12-call",
+      "L13-logic",
+      "L15-try",
+      "L17-reduce",
+      "L34-range",
+      "L44-contains",
+      "L48-convert",
+      "L49-fromjson"
+    ],
+    "filter": "reduce range(10000) as $_ ([];[.]) | tojson | try (fromjson) catch . | (contains(\"<skipped: too deep>\") | not) and contains(\"Exceeds depth limit for parsing\")",
+    "input": null,
+    "expect": {
+      "o": [
+        true
+      ]
+    },
+    "source": "tests/jq.test:2563"
+  }
+]

@@ -1,0 +1,66 @@
+[
+  {
+    "id": "L52-explode-implode.ex1",
+    "leaf": "L52-explode-implode",
+    "needs": [
+      "L04-basics",
+      "L12-call",
+      "L52-explode-implode"
+    ],
+    "filter": "implode|explode",
+    "input": [
+      -1,
+      0,
+      1,
+      2,
+      3,
+      1114111,
+      1114112,
+      55295,
+      55296,
+      57343,
+      57344,
+      1.1,
+      1.9
+    ],
+    "expect": {
+      "o": [
+        [
+          65533,
+          0,
+          1,
+          2,
+          3,
+          1114111,
+          65533,
+          55295,
+          65533,
+          65533,
+          57344,
+          1,
+          1
+        ]
+      ]
+    },
+    "source": "tests/jq.test:2403"
+  },
+  {
+    "id": "L52-explode-implode.ex2",
+    "leaf": "L52-explode-implode",
+    "needs": [
+      "L04-basics",
+      "L06-access",
+      "L12-call",
+      "L15-try",
+      "L52-explode-implode"
+    ],
+    "filter": "try 0[implode] catch .",
+    "input": [],
+    "expect": {
+      "o": [
+        "Cannot index number with string (\"\")"
+      ]
+    },
+    "source": "tests/jq.test:2411"
+  }
+]

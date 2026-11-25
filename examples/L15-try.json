@@ -1,0 +1,697 @@
+[
+  {
+    "id": "L15-try.ex1",
+    "leaf": "L15-try",
+    "needs": [
+      "L04-basics",
+      "L06-access",
+      "L07-iterate",
+      "L08-collections",
+      "L15-try"
+    ],
+    "filter": "[.[]|.foo?]",
+    "input": [
+      1,
+      [
+        2
+      ],
+      {
+        "foo": 3,
+        "bar": 4
+      },
+      {},
+      {
+        "foo": 5
+      }
+    ],
+    "expect": {
+      "o": [
+        [
+          3,
+          null,
+          5
+        ]
+      ]
+    },
+    "source": "tests/jq.test:179"
+  },
+  {
+    "id": "L15-try.ex2",
+    "leaf": "L15-try",
+    "needs": [
+      "L04-basics",
+      "L06-access",
+      "L07-iterate",
+      "L08-collections",
+      "L15-try"
+    ],
+    "filter": "[.[]|.foo?.bar?]",
+    "input": [
+      1,
+      [
+        2
+      ],
+      [],
+      {
+        "foo": 3
+      },
+      {
+        "foo": {
+          "bar": 4
+        }
+      },
+      {}
+    ],
+    "expect": {
+      "o": [
+        [
+          4,
+          null
+        ]
+      ]
+    },
+    "source": "tests/jq.test:183"
+  },
+  {
+    "id": "L15-try.ex3",
+    "leaf": "L15-try",
+    "needs": [
+      "L04-basics",
+      "L07-iterate",
+      "L08-collections",
+      "L15-try"
+    ],
+    "filter": "[.[]|.[]?]",
+    "input": [
+      1,
+      null,
+      [],
+      [
+        1,
+        [
+          2,
+          [
+            [
+              3
+            ]
+          ]
+        ]
+      ],
+      [
+        {}
+      ],
+      [
+        {
+          "a": [
+            1,
+            [
+              2
+            ]
+          ]
+        }
+      ]
+    ],
+    "expect": {
+      "o": [
+        [
+          1,
+          [
+            2,
+            [
+              [
+                3
+              ]
+            ]
+          ],
+          {},
+          {
+            "a": [
+              1,
+              [
+                2
+              ]
+            ]
+          }
+        ]
+      ]
+    },
+    "source": "tests/jq.test:191"
+  },
+  {
+    "id": "L15-try.ex4",
+    "leaf": "L15-try",
+    "needs": [
+      "L04-basics",
+      "L06-access",
+      "L07-iterate",
+      "L08-collections",
+      "L15-try"
+    ],
+    "filter": "[.[]|.[1:3]?]",
+    "input": [
+      1,
+      null,
+      true,
+      false,
+      "abcdef",
+      {},
+      {
+        "a": 1,
+        "b": 2
+      },
+      [],
+      [
+        1,
+        2,
+        3,
+        4,
+        5
+      ],
+      [
+        1,
+        2
+      ]
+    ],
+    "expect": {
+      "o": [
+        [
+          null,
+          "bc",
+          [],
+          [
+            2,
+            3
+          ],
+          [
+            2
+          ]
+        ]
+      ]
+    },
+    "source": "tests/jq.test:195"
+  },
+  {
+    "id": "L15-try.ex5",
+    "leaf": "L15-try",
+    "needs": [
+      "L04-basics",
+      "L07-iterate",
+      "L08-collections",
+      "L12-call",
+      "L15-try"
+    ],
+    "filter": "try [\"OK\", (.[] | error)] catch [\"KO\", .]",
+    "input": {
+      "a": [
+        "b"
+      ],
+      "c": [
+        "d"
+      ]
+    },
+    "expect": {
+      "o": [
+        [
+          "KO",
+          [
+            "b"
+          ]
+        ]
+      ]
+    },
+    "source": "tests/jq.test:205"
+  },
+  {
+    "id": "L15-try.ex6",
+    "leaf": "L15-try",
+    "needs": [
+      "L04-basics",
+      "L06-access",
+      "L07-iterate",
+      "L08-collections",
+      "L11-compare",
+      "L12-call",
+      "L14-if",
+      "L15-try"
+    ],
+    "filter": "[.[]|try if . == 0 then error(\"foo\") elif . == 1 then .a elif . == 2 then empty else . end catch .]",
+    "input": [
+      0,
+      1,
+      2,
+      3
+    ],
+    "expect": {
+      "o": [
+        [
+          "foo",
+          "Cannot index number with string (\"a\")",
+          3
+        ]
+      ]
+    },
+    "source": "tests/jq.test:1448"
+  },
+  {
+    "id": "L15-try.ex7",
+    "leaf": "L15-try",
+    "needs": [
+      "L04-basics",
+      "L06-access",
+      "L07-iterate",
+      "L08-collections",
+      "L15-try"
+    ],
+    "filter": "[.[]|(.a, .a)?]",
+    "input": [
+      null,
+      true,
+      {
+        "a": 1
+      }
+    ],
+    "expect": {
+      "o": [
+        [
+          null,
+          null,
+          1,
+          1
+        ]
+      ]
+    },
+    "source": "tests/jq.test:1452"
+  },
+  {
+    "id": "L15-try.ex8",
+    "leaf": "L15-try",
+    "needs": [
+      "L04-basics",
+      "L06-access",
+      "L07-iterate",
+      "L08-collections",
+      "L15-try"
+    ],
+    "filter": "[[.[]|[.a,.a]]?]",
+    "input": [
+      null,
+      true,
+      {
+        "a": 1
+      }
+    ],
+    "expect": {
+      "o": [
+        []
+      ]
+    },
+    "source": "tests/jq.test:1456"
+  },
+  {
+    "id": "L15-try.ex9",
+    "leaf": "L15-try",
+    "needs": [
+      "L04-basics",
+      "L08-collections",
+      "L12-call",
+      "L14-if",
+      "L15-try"
+    ],
+    "filter": "[if error then 1 else 2 end?]",
+    "input": "foo",
+    "expect": {
+      "o": [
+        []
+      ]
+    },
+    "source": "tests/jq.test:1460"
+  },
+  {
+    "id": "L15-try.ex10",
+    "leaf": "L15-try",
+    "needs": [
+      "L04-basics",
+      "L12-call",
+      "L15-try"
+    ],
+    "filter": "1, try error(2), 3",
+    "input": null,
+    "expect": {
+      "o": [
+        1,
+        3
+      ]
+    },
+    "source": "tests/jq.test:1468"
+  },
+  {
+    "id": "L15-try.ex11",
+    "leaf": "L15-try",
+    "needs": [
+      "L04-basics",
+      "L09-additive",
+      "L15-try"
+    ],
+    "filter": "1 + try 2 catch 3 + 4",
+    "input": null,
+    "expect": {
+      "o": [
+        7
+      ]
+    },
+    "source": "tests/jq.test:1473"
+  },
+  {
+    "id": "L15-try.ex12",
+    "leaf": "L15-try",
+    "needs": [
+      "L04-basics",
+      "L08-collections",
+      "L09-additive",
+      "L15-try"
+    ],
+    "filter": "[-try .]",
+    "input": 1,
+    "expect": {
+      "o": [
+        [
+          -1
+        ]
+      ]
+    },
+    "source": "tests/jq.test:1477"
+  },
+  {
+    "id": "L15-try.ex13",
+    "leaf": "L15-try",
+    "needs": [
+      "L04-basics",
+      "L09-additive",
+      "L15-try"
+    ],
+    "filter": "try -.? catch .",
+    "input": "foo",
+    "expect": {
+      "o": [
+        "string (\"foo\") cannot be negated"
+      ]
+    },
+    "source": "tests/jq.test:1481"
+  },
+  {
+    "id": "L15-try.ex14",
+    "leaf": "L15-try",
+    "needs": [
+      "L04-basics",
+      "L07-iterate",
+      "L12-call",
+      "L15-try"
+    ],
+    "filter": ".[] | try error catch .",
+    "input": [
+      1,
+      null,
+      2
+    ],
+    "expect": {
+      "o": [
+        1,
+        null,
+        2
+      ]
+    },
+    "source": "tests/jq.test:1493"
+  },
+  {
+    "id": "L15-try.ex15",
+    "leaf": "L15-try",
+    "needs": [
+      "L04-basics",
+      "L10-multiplicative",
+      "L15-try"
+    ],
+    "filter": "try (. * 1000000000) catch .",
+    "input": "abc",
+    "expect": {
+      "o": [
+        "Repeat string result too long"
+      ]
+    },
+    "source": "tests/jq.test:1641"
+  },
+  {
+    "id": "L15-try.ex16",
+    "leaf": "L15-try",
+    "needs": [
+      "L04-basics",
+      "L09-additive",
+      "L15-try"
+    ],
+    "filter": "try -. catch .",
+    "input": "very-long-long-long-long-string",
+    "expect": {
+      "o": [
+        "string (\"very-long-long-long-long...\") cannot be negated"
+      ]
+    },
+    "source": "tests/jq.test:1997"
+  },
+  {
+    "id": "L15-try.ex17",
+    "leaf": "L15-try",
+    "needs": [
+      "L04-basics",
+      "L09-additive",
+      "L15-try"
+    ],
+    "filter": "try (.-.) catch .",
+    "input": "very-long-long-long-long-string",
+    "expect": {
+      "o": [
+        "string (\"very-long-long-long-long...\") and string (\"very-long-long-long-long...\") cannot be subtracted"
+      ]
+    },
+    "source": "tests/jq.test:2001"
+  },
+  {
+    "id": "L15-try.ex18",
+    "leaf": "L15-try",
+    "needs": [
+      "L04-basics",
+      "L10-multiplicative",
+      "L15-try"
+    ],
+    "filter": "try (1/.) catch .",
+    "input": 0,
+    "expect": {
+      "o": [
+        "number (1) and number (0) cannot be divided because the divisor is zero"
+      ]
+    },
+    "source": "tests/jq.test:2046"
+  },
+  {
+    "id": "L15-try.ex19",
+    "leaf": "L15-try",
+    "needs": [
+      "L04-basics",
+      "L10-multiplicative",
+      "L15-try"
+    ],
+    "filter": "try (1/0) catch .",
+    "input": 0,
+    "expect": {
+      "o": [
+        "number (1) and number (0) cannot be divided because the divisor is zero"
+      ]
+    },
+    "source": "tests/jq.test:2050"
+  },
+  {
+    "id": "L15-try.ex20",
+    "leaf": "L15-try",
+    "needs": [
+      "L04-basics",
+      "L10-multiplicative",
+      "L15-try"
+    ],
+    "filter": "try (0/0) catch .",
+    "input": 0,
+    "expect": {
+      "o": [
+        "number (0) and number (0) cannot be divided because the divisor is zero"
+      ]
+    },
+    "source": "tests/jq.test:2054"
+  },
+  {
+    "id": "L15-try.ex21",
+    "leaf": "L15-try",
+    "needs": [
+      "L04-basics",
+      "L10-multiplicative",
+      "L15-try"
+    ],
+    "filter": "try (1%.) catch .",
+    "input": 0,
+    "expect": {
+      "o": [
+        "number (1) and number (0) cannot be divided (remainder) because the divisor is zero"
+      ]
+    },
+    "source": "tests/jq.test:2058"
+  },
+  {
+    "id": "L15-try.ex22",
+    "leaf": "L15-try",
+    "needs": [
+      "L04-basics",
+      "L10-multiplicative",
+      "L15-try"
+    ],
+    "filter": "try (1%0) catch .",
+    "input": 0,
+    "expect": {
+      "o": [
+        "number (1) and number (0) cannot be divided (remainder) because the divisor is zero"
+      ]
+    },
+    "source": "tests/jq.test:2062"
+  },
+  {
+    "id": "L15-try.ex23",
+    "leaf": "L15-try",
+    "needs": [
+      "L04-basics",
+      "L12-call",
+      "L15-try"
+    ],
+    "filter": "\"foo\" | try ((try . catch \"caught too much\") | error) catch \"caught just right\"",
+    "input": null,
+    "expect": {
+      "o": [
+        "caught just right"
+      ]
+    },
+    "source": "tests/jq.test:2346"
+  },
+  {
+    "id": "L15-try.ex24",
+    "leaf": "L15-try",
+    "needs": [
+      "L04-basics",
+      "L07-iterate",
+      "L11-compare",
+      "L12-call",
+      "L14-if",
+      "L15-try"
+    ],
+    "filter": ".[]|(try (if .==\"hi\" then . else error end) catch empty) | \"\\(.) there!\"",
+    "input": [
+      "hi",
+      "ho"
+    ],
+    "expect": {
+      "o": [
+        "hi there!"
+      ]
+    },
+    "source": "tests/jq.test:2350"
+  },
+  {
+    "id": "L15-try.ex25",
+    "leaf": "L15-try",
+    "needs": [
+      "L04-basics",
+      "L07-iterate",
+      "L08-collections",
+      "L11-compare",
+      "L12-call",
+      "L14-if",
+      "L15-try"
+    ],
+    "filter": "try ([\"hi\",\"ho\"]|.[]|(try . catch (if .==\"ho\" then \"BROKEN\"|error else empty end)) | if .==\"ho\" then error else \"\\(.) there!\" end) catch \"caught outside \\(.)\"",
+    "input": null,
+    "expect": {
+      "o": [
+        "hi there!",
+        "caught outside ho"
+      ]
+    },
+    "source": "tests/jq.test:2354"
+  },
+  {
+    "id": "L15-try.ex26",
+    "leaf": "L15-try",
+    "needs": [
+      "L04-basics",
+      "L07-iterate",
+      "L11-compare",
+      "L12-call",
+      "L14-if",
+      "L15-try"
+    ],
+    "filter": ".[]|(try . catch (if .==\"ho\" then \"BROKEN\"|error else empty end)) | if .==\"ho\" then error else \"\\(.) there!\" end",
+    "input": [
+      "hi",
+      "ho"
+    ],
+    "expect": {
+      "o": [
+        "hi there!"
+      ]
+    },
+    "source": "tests/jq.test:2359"
+  },
+  {
+    "id": "L15-try.ex27",
+    "leaf": "L15-try",
+    "needs": [
+      "L04-basics",
+      "L12-call",
+      "L15-try"
+    ],
+    "filter": "try (try error catch \"inner catch \\(.)\") catch \"outer catch \\(.)\"",
+    "input": "foo",
+    "expect": {
+      "o": [
+        "inner catch foo"
+      ]
+    },
+    "source": "tests/jq.test:2363"
+  },
+  {
+    "id": "L15-try.ex28",
+    "leaf": "L15-try",
+    "needs": [
+      "L04-basics",
+      "L12-call",
+      "L15-try"
+    ],
+    "filter": "try ((try error catch \"inner catch \\(.)\")|error) catch \"outer catch \\(.)\"",
+    "input": "foo",
+    "expect": {
+      "o": [
+        "outer catch inner catch foo"
+      ]
+    },
+    "source": "tests/jq.test:2367"
+  },
+  {
+    "id": "L15-try.ex29",
+    "leaf": "L15-try",
+    "needs": [
+      "L04-basics",
+      "L06-access",
+      "L15-try"
+    ],
+    "filter": "try (\"foobar\" | .[1.5]) catch .",
+    "input": null,
+    "expect": {
+      "o": [
+        "Cannot index string with number (1.5)"
+      ]
+    },
+    "source": "tests/jq.test:2487"
+  }
+]

@@ -1,0 +1,94 @@
+[
+  {
+    "id": "L74-time-parts.ex1",
+    "leaf": "L74-time-parts",
+    "needs": [
+      "L04-basics",
+      "L12-call",
+      "L74-time-parts"
+    ],
+    "filter": "mktime",
+    "input": [
+      2024,
+      8,
+      21
+    ],
+    "expect": {
+      "o": [
+        1726876800
+      ]
+    },
+    "source": "tests/jq.test:1855"
+  },
+  {
+    "id": "L74-time-parts.ex2",
+    "leaf": "L74-time-parts",
+    "needs": [
+      "L04-basics",
+      "L12-call",
+      "L74-time-parts"
+    ],
+    "filter": "gmtime",
+    "input": 1425599507,
+    "expect": {
+      "o": [
+        [
+          2015,
+          2,
+          5,
+          23,
+          51,
+          47,
+          4,
+          63
+        ]
+      ]
+    },
+    "source": "tests/jq.test:1859"
+  },
+  {
+    "id": "L74-time-parts.ex3",
+    "leaf": "L74-time-parts",
+    "needs": [
+      "L04-basics",
+      "L06-access",
+      "L12-call",
+      "L74-time-parts"
+    ],
+    "filter": "gmtime[5]",
+    "input": 1425599507.25,
+    "expect": {
+      "o": [
+        47.25
+      ]
+    },
+    "source": "tests/jq.test:1863"
+  },
+  {
+    "id": "L74-time-parts.ex4",
+    "leaf": "L74-time-parts",
+    "needs": [
+      "L04-basics",
+      "L12-call",
+      "L15-try",
+      "L74-time-parts"
+    ],
+    "filter": "try mktime catch .",
+    "input": [
+      "a",
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7
+    ],
+    "expect": {
+      "o": [
+        "mktime requires parsed datetime inputs"
+      ]
+    },
+    "source": "tests/jq.test:1876"
+  }
+]

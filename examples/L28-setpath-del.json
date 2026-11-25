@@ -1,0 +1,451 @@
+[
+  {
+    "id": "L28-setpath-del.ex1",
+    "leaf": "L28-setpath-del",
+    "needs": [
+      "L04-basics",
+      "L06-access",
+      "L09-additive",
+      "L12-call",
+      "L28-setpath-del"
+    ],
+    "filter": "del(.[2:4],.[0],.[-2:])",
+    "input": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7
+    ],
+    "expect": {
+      "o": [
+        [
+          1,
+          4,
+          5
+        ]
+      ]
+    },
+    "source": "tests/jq.test:474"
+  },
+  {
+    "id": "L28-setpath-del.ex2",
+    "leaf": "L28-setpath-del",
+    "needs": [
+      "L04-basics",
+      "L05-vars",
+      "L08-collections",
+      "L12-call",
+      "L26-paths",
+      "L28-setpath-del"
+    ],
+    "filter": "[\"foo\",1] as $p | getpath($p), setpath($p; 20), delpaths([$p])",
+    "input": {
+      "bar": 42,
+      "foo": [
+        "a",
+        "b",
+        "c",
+        "d"
+      ]
+    },
+    "expect": {
+      "o": [
+        "b",
+        {
+          "bar": 42,
+          "foo": [
+            "a",
+            20,
+            "c",
+            "d"
+          ]
+        },
+        {
+          "bar": 42,
+          "foo": [
+            "a",
+            "c",
+            "d"
+          ]
+        }
+      ]
+    },
+    "source": "tests/jq.test:1147"
+  },
+  {
+    "id": "L28-setpath-del.ex3",
+    "leaf": "L28-setpath-del",
+    "needs": [
+      "L04-basics",
+      "L08-collections",
+      "L12-call",
+      "L20-map-select",
+      "L26-paths",
+      "L28-setpath-del"
+    ],
+    "filter": "map(getpath([2])), map(setpath([2]; 42)), map(delpaths([[2]]))",
+    "input": [
+      [
+        0
+      ],
+      [
+        0,
+        1
+      ],
+      [
+        0,
+        1,
+        2
+      ]
+    ],
+    "expect": {
+      "o": [
+        [
+          null,
+          null,
+          2
+        ],
+        [
+          [
+            0,
+            null,
+            42
+          ],
+          [
+            0,
+            1,
+            42
+          ],
+          [
+            0,
+            1,
+            42
+          ]
+        ],
+        [
+          [
+            0
+          ],
+          [
+            0,
+            1
+          ],
+          [
+            0,
+            1
+          ]
+        ]
+      ]
+    },
+    "source": "tests/jq.test:1153"
+  },
+  {
+    "id": "L28-setpath-del.ex4",
+    "leaf": "L28-setpath-del",
+    "needs": [
+      "L04-basics",
+      "L08-collections",
+      "L12-call",
+      "L20-map-select",
+      "L28-setpath-del"
+    ],
+    "filter": "map(delpaths([[0,\"foo\"]]))",
+    "input": [
+      [
+        {
+          "foo": 2,
+          "x": 1
+        }
+      ],
+      [
+        {
+          "bar": 2
+        }
+      ]
+    ],
+    "expect": {
+      "o": [
+        [
+          [
+            {
+              "x": 1
+            }
+          ],
+          [
+            {
+              "bar": 2
+            }
+          ]
+        ]
+      ]
+    },
+    "source": "tests/jq.test:1159"
+  },
+  {
+    "id": "L28-setpath-del.ex5",
+    "leaf": "L28-setpath-del",
+    "needs": [
+      "L04-basics",
+      "L05-vars",
+      "L08-collections",
+      "L12-call",
+      "L26-paths",
+      "L28-setpath-del"
+    ],
+    "filter": "[\"foo\",1] as $p | getpath($p), setpath($p; 20), delpaths([$p])",
+    "input": {
+      "bar": false
+    },
+    "expect": {
+      "o": [
+        null,
+        {
+          "bar": false,
+          "foo": [
+            null,
+            20
+          ]
+        },
+        {
+          "bar": false
+        }
+      ]
+    },
+    "source": "tests/jq.test:1163"
+  },
+  {
+    "id": "L28-setpath-del.ex6",
+    "leaf": "L28-setpath-del",
+    "needs": [
+      "L04-basics",
+      "L08-collections",
+      "L09-additive",
+      "L12-call",
+      "L28-setpath-del"
+    ],
+    "filter": "delpaths([[-200]])",
+    "input": [
+      1,
+      2,
+      3
+    ],
+    "expect": {
+      "o": [
+        [
+          1,
+          2,
+          3
+        ]
+      ]
+    },
+    "source": "tests/jq.test:1169"
+  },
+  {
+    "id": "L28-setpath-del.ex7",
+    "leaf": "L28-setpath-del",
+    "needs": [
+      "L04-basics",
+      "L12-call",
+      "L15-try",
+      "L28-setpath-del"
+    ],
+    "filter": "try delpaths(0) catch .",
+    "input": {},
+    "expect": {
+      "o": [
+        "Paths must be specified as an array"
+      ]
+    },
+    "source": "tests/jq.test:1173"
+  },
+  {
+    "id": "L28-setpath-del.ex8",
+    "leaf": "L28-setpath-del",
+    "needs": [
+      "L04-basics",
+      "L06-access",
+      "L12-call",
+      "L28-setpath-del"
+    ],
+    "filter": "del(.), del(empty), del((.foo,.bar,.baz) | .[2,3,0]), del(.foo[0], .bar[0], .foo, .baz.bar[0].x)",
+    "input": {
+      "foo": [
+        0,
+        1,
+        2,
+        3,
+        4
+      ],
+      "bar": [
+        0,
+        1
+      ]
+    },
+    "expect": {
+      "o": [
+        null,
+        {
+          "foo": [
+            0,
+            1,
+            2,
+            3,
+            4
+          ],
+          "bar": [
+            0,
+            1
+          ]
+        },
+        {
+          "foo": [
+            1,
+            4
+          ],
+          "bar": [
+            1
+          ]
+        },
+        {
+          "bar": [
+            1
+          ]
+        }
+      ]
+    },
+    "source": "tests/jq.test:1177"
+  },
+  {
+    "id": "L28-setpath-del.ex9",
+    "leaf": "L28-setpath-del",
+    "needs": [
+      "L04-basics",
+      "L06-access",
+      "L09-additive",
+      "L12-call",
+      "L28-setpath-del"
+    ],
+    "filter": "del(.[1], .[-6], .[2], .[-3:9])",
+    "input": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9
+    ],
+    "expect": {
+      "o": [
+        [
+          0,
+          3,
+          5,
+          6,
+          9
+        ]
+      ]
+    },
+    "source": "tests/jq.test:1184"
+  },
+  {
+    "id": "L28-setpath-del.ex10",
+    "leaf": "L28-setpath-del",
+    "needs": [
+      "L04-basics",
+      "L08-collections",
+      "L09-additive",
+      "L12-call",
+      "L28-setpath-del"
+    ],
+    "filter": "setpath([-1]; 1)",
+    "input": [
+      0
+    ],
+    "expect": {
+      "o": [
+        [
+          1
+        ]
+      ]
+    },
+    "source": "tests/jq.test:1197"
+  },
+  {
+    "id": "L28-setpath-del.ex11",
+    "leaf": "L28-setpath-del",
+    "needs": [
+      "L04-basics",
+      "L06-access",
+      "L12-call",
+      "L28-setpath-del"
+    ],
+    "filter": "pick(.a.b.c)",
+    "input": null,
+    "expect": {
+      "o": [
+        {
+          "a": {
+            "b": {
+              "c": null
+            }
+          }
+        }
+      ]
+    },
+    "source": "tests/jq.test:1201"
+  },
+  {
+    "id": "L28-setpath-del.ex12",
+    "leaf": "L28-setpath-del",
+    "needs": [
+      "L04-basics",
+      "L08-collections",
+      "L12-call",
+      "L15-try",
+      "L28-setpath-del"
+    ],
+    "filter": "try [\"ok\", setpath([1]; 1)] catch [\"ko\", .]",
+    "input": {
+      "hi": "hello"
+    },
+    "expect": {
+      "o": [
+        [
+          "ko",
+          "Cannot index object with number (1)"
+        ]
+      ]
+    },
+    "source": "tests/jq.test:2494"
+  },
+  {
+    "id": "L28-setpath-del.ex13",
+    "leaf": "L28-setpath-del",
+    "needs": [
+      "L04-basics",
+      "L08-collections",
+      "L12-call",
+      "L15-try",
+      "L28-setpath-del"
+    ],
+    "filter": "try [\"OK\", setpath([[1]]; 1)] catch [\"KO\", .]",
+    "input": [],
+    "expect": {
+      "o": [
+        [
+          "KO",
+          "Cannot update field at array index of array"
+        ]
+      ]
+    },
+    "source": "tests/jq.test:2533"
+  }
+]

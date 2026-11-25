@@ -1,0 +1,206 @@
+[
+  {
+    "id": "L48-convert.ex1",
+    "leaf": "L48-convert",
+    "needs": [
+      "L04-basics",
+      "L09-additive",
+      "L12-call",
+      "L48-convert"
+    ],
+    "filter": "1 + tonumber + (\"10\" | tonumber)",
+    "input": 4,
+    "expect": {
+      "o": [
+        15
+      ]
+    },
+    "source": "tests/jq.test:697"
+  },
+  {
+    "id": "L48-convert.ex2",
+    "leaf": "L48-convert",
+    "needs": [
+      "L04-basics",
+      "L12-call",
+      "L15-try",
+      "L48-convert"
+    ],
+    "filter": "\"123\\u0000456\" | try tonumber catch .",
+    "input": null,
+    "expect": {
+      "o": [
+        "string (\"123\\u0000456\") cannot be parsed as a number"
+      ]
+    },
+    "source": "tests/jq.test:701"
+  },
+  {
+    "id": "L48-convert.ex3",
+    "leaf": "L48-convert",
+    "needs": [
+      "L04-basics",
+      "L12-call",
+      "L20-map-select",
+      "L48-convert"
+    ],
+    "filter": "map(toboolean)",
+    "input": [
+      "false",
+      "true",
+      false,
+      true
+    ],
+    "expect": {
+      "o": [
+        [
+          false,
+          true,
+          false,
+          true
+        ]
+      ]
+    },
+    "source": "tests/jq.test:705"
+  },
+  {
+    "id": "L48-convert.ex4",
+    "leaf": "L48-convert",
+    "needs": [
+      "L04-basics",
+      "L07-iterate",
+      "L12-call",
+      "L15-try",
+      "L48-convert"
+    ],
+    "filter": ".[] | try toboolean catch .",
+    "input": [
+      null,
+      0,
+      "tru",
+      "truee",
+      "fals",
+      "falsee",
+      [],
+      {}
+    ],
+    "expect": {
+      "o": [
+        "null (null) cannot be parsed as a boolean",
+        "number (0) cannot be parsed as a boolean",
+        "string (\"tru\") cannot be parsed as a boolean",
+        "string (\"truee\") cannot be parsed as a boolean",
+        "string (\"fals\") cannot be parsed as a boolean",
+        "string (\"falsee\") cannot be parsed as a boolean",
+        "array ([]) cannot be parsed as a boolean",
+        "object ({}) cannot be parsed as a boolean"
+      ]
+    },
+    "source": "tests/jq.test:709"
+  },
+  {
+    "id": "L48-convert.ex5",
+    "leaf": "L48-convert",
+    "needs": [
+      "L04-basics",
+      "L12-call",
+      "L15-try",
+      "L48-convert"
+    ],
+    "filter": "\"true\\u0000x\", \"false\\u0000\" | try toboolean catch .",
+    "input": null,
+    "expect": {
+      "o": [
+        "string (\"true\\u0000x\") cannot be parsed as a boolean",
+        "string (\"false\\u0000\") cannot be parsed as a boolean"
+      ]
+    },
+    "source": "tests/jq.test:720"
+  },
+  {
+    "id": "L48-convert.ex6",
+    "leaf": "L48-convert",
+    "needs": [
+      "L04-basics",
+      "L07-iterate",
+      "L12-call",
+      "L15-try",
+      "L29-update",
+      "L48-convert"
+    ],
+    "filter": ".[] |= try tonumber",
+    "input": [
+      "1",
+      "2a",
+      "3",
+      " 4",
+      "5 ",
+      "6.7",
+      ".89",
+      "-876",
+      "+5.43",
+      21
+    ],
+    "expect": {
+      "o": [
+        [
+          1,
+          3,
+          6.7,
+          0.89,
+          -876,
+          5.43,
+          21
+        ]
+      ]
+    },
+    "source": "tests/jq.test:2390"
+  },
+  {
+    "id": "L48-convert.ex7",
+    "leaf": "L48-convert",
+    "needs": [
+      "L04-basics",
+      "L07-iterate",
+      "L12-call",
+      "L15-try",
+      "L19-keys-has",
+      "L33-add-any-all",
+      "L48-convert"
+    ],
+    "filter": "any(keys[]|tostring?;true)",
+    "input": {
+      "a": "1",
+      "b": "2",
+      "c": "3"
+    },
+    "expect": {
+      "o": [
+        true
+      ]
+    },
+    "source": "tests/jq.test:2395"
+  },
+  {
+    "id": "L48-convert.ex8",
+    "leaf": "L48-convert",
+    "needs": [
+      "L04-basics",
+      "L05-vars",
+      "L08-collections",
+      "L12-call",
+      "L17-reduce",
+      "L34-range",
+      "L44-contains",
+      "L48-convert"
+    ],
+    "filter": "reduce range(10001) as $_ ([];[.]) | tojson | contains(\"<skipped: too deep>\")",
+    "input": null,
+    "expect": {
+      "o": [
+        true
+      ]
+    },
+    "source": "tests/jq.test:2568"
+  }
+]

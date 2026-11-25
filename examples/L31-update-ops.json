@@ -1,0 +1,102 @@
+[
+  {
+    "id": "L31-update-ops.ex1",
+    "leaf": "L31-update-ops",
+    "needs": [
+      "L04-basics",
+      "L07-iterate",
+      "L31-update-ops"
+    ],
+    "filter": ".[] += 2, .[] *= 2, .[] -= 2, .[] /= 2, .[] %=2",
+    "input": [
+      1,
+      3,
+      5
+    ],
+    "expect": {
+      "o": [
+        [
+          3,
+          5,
+          7
+        ],
+        [
+          2,
+          6,
+          10
+        ],
+        [
+          -1,
+          1,
+          3
+        ],
+        [
+          0.5,
+          1.5,
+          2.5
+        ],
+        [
+          1,
+          1,
+          1
+        ]
+      ]
+    },
+    "source": "tests/jq.test:1233"
+  },
+  {
+    "id": "L31-update-ops.ex2",
+    "leaf": "L31-update-ops",
+    "needs": [
+      "L04-basics",
+      "L06-access",
+      "L31-update-ops"
+    ],
+    "filter": ".foo += .foo",
+    "input": {
+      "foo": 2
+    },
+    "expect": {
+      "o": [
+        {
+          "foo": 4
+        }
+      ]
+    },
+    "source": "tests/jq.test:1245"
+  },
+  {
+    "id": "L31-update-ops.ex3",
+    "leaf": "L31-update-ops",
+    "needs": [
+      "L04-basics",
+      "L06-access",
+      "L07-iterate",
+      "L31-update-ops"
+    ],
+    "filter": ".[] //= .[0]",
+    "input": [
+      "hello",
+      true,
+      false,
+      [
+        false
+      ],
+      null
+    ],
+    "expect": {
+      "o": [
+        [
+          "hello",
+          true,
+          "hello",
+          [
+            false
+          ],
+          "hello"
+        ]
+      ]
+    },
+    "source": "tests/jq.test:1374"
+  }
+]

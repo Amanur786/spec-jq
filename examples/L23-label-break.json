@@ -1,0 +1,113 @@
+[
+  {
+    "id": "L23-label-break.ex1",
+    "leaf": "L23-label-break",
+    "needs": [
+      "L04-basics",
+      "L05-vars",
+      "L07-iterate",
+      "L08-collections",
+      "L11-compare",
+      "L14-if",
+      "L23-label-break"
+    ],
+    "filter": "[(label $here | .[] | if .>1 then break $here else . end), \"hi!\"]",
+    "input": [
+      0,
+      1,
+      2
+    ],
+    "expect": {
+      "o": [
+        [
+          0,
+          1,
+          "hi!"
+        ]
+      ]
+    },
+    "source": "tests/jq.test:315"
+  },
+  {
+    "id": "L23-label-break.ex2",
+    "leaf": "L23-label-break",
+    "needs": [
+      "L04-basics",
+      "L05-vars",
+      "L07-iterate",
+      "L08-collections",
+      "L11-compare",
+      "L14-if",
+      "L23-label-break"
+    ],
+    "filter": "[(label $here | .[] | if .>1 then break $here else . end), \"hi!\"]",
+    "input": [
+      0,
+      2,
+      1
+    ],
+    "expect": {
+      "o": [
+        [
+          0,
+          "hi!"
+        ]
+      ]
+    },
+    "source": "tests/jq.test:319"
+  },
+  {
+    "id": "L23-label-break.ex3",
+    "leaf": "L23-label-break",
+    "needs": [
+      "L04-basics",
+      "L05-vars",
+      "L23-label-break"
+    ],
+    "filter": ". as $foo | break $foo",
+    "input": null,
+    "expect": {
+      "c": true
+    },
+    "source": "tests/jq.test:323"
+  },
+  {
+    "id": "L23-label-break.ex4",
+    "leaf": "L23-label-break",
+    "needs": [
+      "L04-basics",
+      "L05-vars",
+      "L06-access",
+      "L07-iterate",
+      "L08-collections",
+      "L09-additive",
+      "L11-compare",
+      "L12-call",
+      "L14-if",
+      "L22-foreach",
+      "L23-label-break"
+    ],
+    "filter": "[label $out | foreach .[] as $item ([3, null]; if .[0] < 1 then break $out else [.[0] -1, $item] end; .[1])]",
+    "input": [
+      11,
+      22,
+      33,
+      44,
+      55,
+      66,
+      77,
+      88,
+      99
+    ],
+    "expect": {
+      "o": [
+        [
+          11,
+          22,
+          33
+        ]
+      ]
+    },
+    "source": "tests/jq.test:333"
+  }
+]

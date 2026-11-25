@@ -1,0 +1,24 @@
+[
+  {
+    "id": "L07-iterate.ex1",
+    "leaf": "L07-iterate",
+    "needs": [
+      "L04-basics",
+      "L07-iterate"
+    ],
+    "filter": ".[]",
+    "input": [
+      1,
+      2,
+      3
+    ],
+    "expect": {
+      "o": [
+        1,
+        2,
+        3
+      ]
+    },
+    "source": "tests/jq.test:237"
+  }
+]

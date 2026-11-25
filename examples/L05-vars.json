@@ -1,0 +1,18 @@
+[
+  {
+    "id": "L05-vars.ex1",
+    "leaf": "L05-vars",
+    "needs": [
+      "L04-basics",
+      "L05-vars"
+    ],
+    "filter": "123 as $label | $label",
+    "input": null,
+    "expect": {
+      "o": [
+        123
+      ]
+    },
+    "source": "tests/jq.test:2281"
+  }
+]

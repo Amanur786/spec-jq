@@ -1,0 +1,325 @@
+[
+  {
+    "id": "L14-if.ex1",
+    "leaf": "L14-if",
+    "needs": [
+      "L04-basics",
+      "L06-access",
+      "L07-iterate",
+      "L08-collections",
+      "L14-if"
+    ],
+    "filter": "[.[] | if .foo then \"yep\" else \"nope\" end]",
+    "input": [
+      {
+        "foo": 0
+      },
+      {
+        "foo": 1
+      },
+      {
+        "foo": []
+      },
+      {
+        "foo": true
+      },
+      {
+        "foo": false
+      },
+      {
+        "foo": null
+      },
+      {
+        "foo": "foo"
+      },
+      {}
+    ],
+    "expect": {
+      "o": [
+        [
+          "yep",
+          "yep",
+          "yep",
+          "yep",
+          "nope",
+          "nope",
+          "yep",
+          "nope"
+        ]
+      ]
+    },
+    "source": "tests/jq.test:1314"
+  },
+  {
+    "id": "L14-if.ex2",
+    "leaf": "L14-if",
+    "needs": [
+      "L04-basics",
+      "L06-access",
+      "L07-iterate",
+      "L08-collections",
+      "L14-if"
+    ],
+    "filter": "[.[] | if .baz then \"strange\" elif .foo then \"yep\" else \"nope\" end]",
+    "input": [
+      {
+        "foo": 0
+      },
+      {
+        "foo": 1
+      },
+      {
+        "foo": []
+      },
+      {
+        "foo": true
+      },
+      {
+        "foo": false
+      },
+      {
+        "foo": null
+      },
+      {
+        "foo": "foo"
+      },
+      {}
+    ],
+    "expect": {
+      "o": [
+        [
+          "yep",
+          "yep",
+          "yep",
+          "yep",
+          "nope",
+          "nope",
+          "yep",
+          "nope"
+        ]
+      ]
+    },
+    "source": "tests/jq.test:1318"
+  },
+  {
+    "id": "L14-if.ex3",
+    "leaf": "L14-if",
+    "needs": [
+      "L04-basics",
+      "L08-collections",
+      "L12-call",
+      "L14-if"
+    ],
+    "filter": "[if 1,null,2 then 3 else 4 end]",
+    "input": null,
+    "expect": {
+      "o": [
+        [
+          3,
+          4,
+          3
+        ]
+      ]
+    },
+    "source": "tests/jq.test:1322"
+  },
+  {
+    "id": "L14-if.ex4",
+    "leaf": "L14-if",
+    "needs": [
+      "L04-basics",
+      "L08-collections",
+      "L12-call",
+      "L14-if"
+    ],
+    "filter": "[if empty then 3 else 4 end]",
+    "input": null,
+    "expect": {
+      "o": [
+        []
+      ]
+    },
+    "source": "tests/jq.test:1326"
+  },
+  {
+    "id": "L14-if.ex5",
+    "leaf": "L14-if",
+    "needs": [
+      "L04-basics",
+      "L08-collections",
+      "L14-if"
+    ],
+    "filter": "[if 1 then 3,4 else 5 end]",
+    "input": null,
+    "expect": {
+      "o": [
+        [
+          3,
+          4
+        ]
+      ]
+    },
+    "source": "tests/jq.test:1330"
+  },
+  {
+    "id": "L14-if.ex6",
+    "leaf": "L14-if",
+    "needs": [
+      "L04-basics",
+      "L08-collections",
+      "L12-call",
+      "L14-if"
+    ],
+    "filter": "[if null then 3 else 5,6 end]",
+    "input": null,
+    "expect": {
+      "o": [
+        [
+          5,
+          6
+        ]
+      ]
+    },
+    "source": "tests/jq.test:1334"
+  },
+  {
+    "id": "L14-if.ex7",
+    "leaf": "L14-if",
+    "needs": [
+      "L04-basics",
+      "L08-collections",
+      "L12-call",
+      "L14-if"
+    ],
+    "filter": "[if true then 3 end]",
+    "input": 7,
+    "expect": {
+      "o": [
+        [
+          3
+        ]
+      ]
+    },
+    "source": "tests/jq.test:1338"
+  },
+  {
+    "id": "L14-if.ex8",
+    "leaf": "L14-if",
+    "needs": [
+      "L04-basics",
+      "L08-collections",
+      "L12-call",
+      "L14-if"
+    ],
+    "filter": "[if false then 3 end]",
+    "input": 7,
+    "expect": {
+      "o": [
+        [
+          7
+        ]
+      ]
+    },
+    "source": "tests/jq.test:1342"
+  },
+  {
+    "id": "L14-if.ex9",
+    "leaf": "L14-if",
+    "needs": [
+      "L04-basics",
+      "L08-collections",
+      "L12-call",
+      "L14-if"
+    ],
+    "filter": "[if false then 3 else . end]",
+    "input": 7,
+    "expect": {
+      "o": [
+        [
+          7
+        ]
+      ]
+    },
+    "source": "tests/jq.test:1346"
+  },
+  {
+    "id": "L14-if.ex10",
+    "leaf": "L14-if",
+    "needs": [
+      "L04-basics",
+      "L08-collections",
+      "L12-call",
+      "L14-if"
+    ],
+    "filter": "[if false then 3 elif false then 4 end]",
+    "input": 7,
+    "expect": {
+      "o": [
+        [
+          7
+        ]
+      ]
+    },
+    "source": "tests/jq.test:1350"
+  },
+  {
+    "id": "L14-if.ex11",
+    "leaf": "L14-if",
+    "needs": [
+      "L04-basics",
+      "L08-collections",
+      "L12-call",
+      "L14-if"
+    ],
+    "filter": "[if false then 3 elif false then 4 else . end]",
+    "input": 7,
+    "expect": {
+      "o": [
+        [
+          7
+        ]
+      ]
+    },
+    "source": "tests/jq.test:1354"
+  },
+  {
+    "id": "L14-if.ex12",
+    "leaf": "L14-if",
+    "needs": [
+      "L04-basics",
+      "L08-collections",
+      "L09-additive",
+      "L12-call",
+      "L14-if"
+    ],
+    "filter": "[-if true then 1 else 2 end]",
+    "input": null,
+    "expect": {
+      "o": [
+        [
+          -1
+        ]
+      ]
+    },
+    "source": "tests/jq.test:1358"
+  },
+  {
+    "id": "L14-if.ex13",
+    "leaf": "L14-if",
+    "needs": [
+      "L04-basics",
+      "L07-iterate",
+      "L08-collections",
+      "L12-call",
+      "L14-if"
+    ],
+    "filter": "if true then [.] else . end []",
+    "input": null,
+    "expect": {
+      "o": [
+        null
+      ]
+    },
+    "source": "tests/jq.test:1366"
+  }
+]

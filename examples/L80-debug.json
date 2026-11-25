@@ -1,0 +1,19 @@
+[
+  {
+    "id": "L80-debug.ex1",
+    "leaf": "L80-debug",
+    "needs": [
+      "L04-basics",
+      "L12-call",
+      "L80-debug"
+    ],
+    "filter": "debug",
+    "input": 1,
+    "expect": {
+      "o": [
+        1
+      ]
+    },
+    "source": "tests/jq.test:2341"
+  }
+]

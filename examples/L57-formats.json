@@ -1,0 +1,50 @@
+[
+  {
+    "id": "L57-formats.ex1",
+    "leaf": "L57-formats",
+    "needs": [
+      "L04-basics",
+      "L57-formats"
+    ],
+    "filter": "@uri",
+    "input": "μ",
+    "expect": {
+      "o": [
+        "%CE%BC"
+      ]
+    },
+    "source": "tests/jq.test:94"
+  },
+  {
+    "id": "L57-formats.ex2",
+    "leaf": "L57-formats",
+    "needs": [
+      "L04-basics",
+      "L57-formats"
+    ],
+    "filter": "@urid",
+    "input": "%CE%BC",
+    "expect": {
+      "o": [
+        "μ"
+      ]
+    },
+    "source": "tests/jq.test:98"
+  },
+  {
+    "id": "L57-formats.ex3",
+    "leaf": "L57-formats",
+    "needs": [
+      "L04-basics",
+      "L57-formats"
+    ],
+    "filter": "@html \"<b>\\(.)</b>\"",
+    "input": "<script>hax</script>",
+    "expect": {
+      "o": [
+        "<b>&lt;script&gt;hax&lt;/script&gt;</b>"
+      ]
+    },
+    "source": "tests/jq.test:102"
+  }
+]

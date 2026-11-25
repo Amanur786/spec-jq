@@ -1,0 +1,49 @@
+[
+  {
+    "id": "L61-bsearch.ex1",
+    "leaf": "L61-bsearch",
+    "needs": [
+      "L04-basics",
+      "L12-call",
+      "L61-bsearch"
+    ],
+    "filter": "bsearch(0,1,2,3,4)",
+    "input": [
+      1,
+      2,
+      3
+    ],
+    "expect": {
+      "o": [
+        -1,
+        0,
+        1,
+        2,
+        -4
+      ]
+    },
+    "source": "tests/jq.test:1827"
+  },
+  {
+    "id": "L61-bsearch.ex2",
+    "leaf": "L61-bsearch",
+    "needs": [
+      "L04-basics",
+      "L08-collections",
+      "L12-call",
+      "L15-try",
+      "L61-bsearch"
+    ],
+    "filter": "try [\"OK\", bsearch(0)] catch [\"KO\",.]",
+    "input": "aa",
+    "expect": {
+      "o": [
+        [
+          "KO",
+          "string (\"aa\") cannot be searched from"
+        ]
+      ]
+    },
+    "source": "tests/jq.test:1839"
+  }
+]

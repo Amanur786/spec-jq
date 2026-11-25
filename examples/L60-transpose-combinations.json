@@ -1,0 +1,53 @@
+[
+  {
+    "id": "L60-transpose-combinations.ex1",
+    "leaf": "L60-transpose-combinations",
+    "needs": [
+      "L04-basics",
+      "L12-call",
+      "L60-transpose-combinations"
+    ],
+    "filter": "transpose",
+    "input": [
+      [
+        1
+      ],
+      [
+        2,
+        3
+      ]
+    ],
+    "expect": {
+      "o": [
+        [
+          [
+            1,
+            2
+          ],
+          [
+            null,
+            3
+          ]
+        ]
+      ]
+    },
+    "source": "tests/jq.test:1815"
+  },
+  {
+    "id": "L60-transpose-combinations.ex2",
+    "leaf": "L60-transpose-combinations",
+    "needs": [
+      "L04-basics",
+      "L12-call",
+      "L60-transpose-combinations"
+    ],
+    "filter": "transpose",
+    "input": [],
+    "expect": {
+      "o": [
+        []
+      ]
+    },
+    "source": "tests/jq.test:1819"
+  }
+]

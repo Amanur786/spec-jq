@@ -1,0 +1,305 @@
+[
+  {
+    "id": "L44-contains.ex1",
+    "leaf": "L44-contains",
+    "needs": [
+      "L04-basics",
+      "L08-collections",
+      "L12-call",
+      "L44-contains"
+    ],
+    "filter": "[(\"foo\" | contains(\"foo\")), (\"foobar\" | contains(\"foo\")), (\"foo\" | contains(\"foobar\"))]",
+    "input": {},
+    "expect": {
+      "o": [
+        [
+          true,
+          true,
+          false
+        ]
+      ]
+    },
+    "source": "tests/jq.test:1421"
+  },
+  {
+    "id": "L44-contains.ex2",
+    "leaf": "L44-contains",
+    "needs": [
+      "L04-basics",
+      "L08-collections",
+      "L12-call",
+      "L44-contains"
+    ],
+    "filter": "[contains(\"\"), contains(\"\\u0000\")]",
+    "input": "\u0000",
+    "expect": {
+      "o": [
+        [
+          true,
+          true
+        ]
+      ]
+    },
+    "source": "tests/jq.test:1426"
+  },
+  {
+    "id": "L44-contains.ex3",
+    "leaf": "L44-contains",
+    "needs": [
+      "L04-basics",
+      "L08-collections",
+      "L12-call",
+      "L44-contains"
+    ],
+    "filter": "[contains(\"\"), contains(\"a\"), contains(\"ab\"), contains(\"c\"), contains(\"d\")]",
+    "input": "ab\u0000cd",
+    "expect": {
+      "o": [
+        [
+          true,
+          true,
+          true,
+          true,
+          true
+        ]
+      ]
+    },
+    "source": "tests/jq.test:1430"
+  },
+  {
+    "id": "L44-contains.ex4",
+    "leaf": "L44-contains",
+    "needs": [
+      "L04-basics",
+      "L08-collections",
+      "L12-call",
+      "L44-contains"
+    ],
+    "filter": "[contains(\"cd\"), contains(\"b\\u0000\"), contains(\"ab\\u0000\")]",
+    "input": "ab\u0000cd",
+    "expect": {
+      "o": [
+        [
+          true,
+          true,
+          true
+        ]
+      ]
+    },
+    "source": "tests/jq.test:1434"
+  },
+  {
+    "id": "L44-contains.ex5",
+    "leaf": "L44-contains",
+    "needs": [
+      "L04-basics",
+      "L08-collections",
+      "L12-call",
+      "L44-contains"
+    ],
+    "filter": "[contains(\"b\\u0000c\"), contains(\"b\\u0000cd\"), contains(\"b\\u0000cd\")]",
+    "input": "ab\u0000cd",
+    "expect": {
+      "o": [
+        [
+          true,
+          true,
+          true
+        ]
+      ]
+    },
+    "source": "tests/jq.test:1438"
+  },
+  {
+    "id": "L44-contains.ex6",
+    "leaf": "L44-contains",
+    "needs": [
+      "L04-basics",
+      "L08-collections",
+      "L12-call",
+      "L44-contains"
+    ],
+    "filter": "[contains(\"@\"), contains(\"\\u0000@\"), contains(\"\\u0000what\")]",
+    "input": "ab\u0000cd",
+    "expect": {
+      "o": [
+        [
+          false,
+          false,
+          false
+        ]
+      ]
+    },
+    "source": "tests/jq.test:1442"
+  },
+  {
+    "id": "L44-contains.ex7",
+    "leaf": "L44-contains",
+    "needs": [
+      "L04-basics",
+      "L05-vars",
+      "L06-access",
+      "L12-call",
+      "L20-map-select",
+      "L44-contains"
+    ],
+    "filter": "map(.[1] as $needle | .[0] | contains($needle))",
+    "input": [
+      [
+        [],
+        []
+      ],
+      [
+        [
+          1,
+          2,
+          3
+        ],
+        [
+          1,
+          2
+        ]
+      ],
+      [
+        [
+          1,
+          2,
+          3
+        ],
+        [
+          3,
+          1
+        ]
+      ],
+      [
+        [
+          1,
+          2,
+          3
+        ],
+        [
+          4
+        ]
+      ],
+      [
+        [
+          1,
+          2,
+          3
+        ],
+        [
+          1,
+          4
+        ]
+      ]
+    ],
+    "expect": {
+      "o": [
+        [
+          true,
+          true,
+          true,
+          false,
+          false
+        ]
+      ]
+    },
+    "source": "tests/jq.test:1653"
+  },
+  {
+    "id": "L44-contains.ex8",
+    "leaf": "L44-contains",
+    "needs": [
+      "L04-basics",
+      "L05-vars",
+      "L06-access",
+      "L12-call",
+      "L20-map-select",
+      "L44-contains"
+    ],
+    "filter": "map(.[1] as $needle | .[0] | contains($needle))",
+    "input": [
+      [
+        [
+          "foobar",
+          "foobaz"
+        ],
+        [
+          "baz",
+          "bar"
+        ]
+      ],
+      [
+        [
+          "foobar",
+          "foobaz"
+        ],
+        [
+          "foo"
+        ]
+      ],
+      [
+        [
+          "foobar",
+          "foobaz"
+        ],
+        [
+          "blap"
+        ]
+      ]
+    ],
+    "expect": {
+      "o": [
+        [
+          true,
+          true,
+          false
+        ]
+      ]
+    },
+    "source": "tests/jq.test:1657"
+  },
+  {
+    "id": "L44-contains.ex9",
+    "leaf": "L44-contains",
+    "needs": [
+      "L04-basics",
+      "L05-vars",
+      "L08-collections",
+      "L12-call",
+      "L17-reduce",
+      "L34-range",
+      "L44-contains"
+    ],
+    "filter": "reduce range(10000) as $_ ([]; [.]) | contains([[]])",
+    "input": null,
+    "expect": {
+      "o": [
+        true
+      ]
+    },
+    "source": "tests/jq.test:2598"
+  },
+  {
+    "id": "L44-contains.ex10",
+    "leaf": "L44-contains",
+    "needs": [
+      "L04-basics",
+      "L05-vars",
+      "L08-collections",
+      "L12-call",
+      "L15-try",
+      "L17-reduce",
+      "L34-range",
+      "L44-contains"
+    ],
+    "filter": "try (reduce range(10001) as $_ ([]; [.]) as $x | $x | contains($x)) catch .",
+    "input": null,
+    "expect": {
+      "o": [
+        "Containment check too deep"
+      ]
+    },
+    "source": "tests/jq.test:2602"
+  }
+]

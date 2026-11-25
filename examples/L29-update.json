@@ -1,0 +1,397 @@
+[
+  {
+    "id": "L29-update.ex1",
+    "leaf": "L29-update",
+    "needs": [
+      "L04-basics",
+      "L09-additive",
+      "L12-call",
+      "L29-update"
+    ],
+    "filter": "map_values(.+1)",
+    "input": [
+      0,
+      1,
+      2
+    ],
+    "expect": {
+      "o": [
+        [
+          1,
+          2,
+          3
+        ]
+      ]
+    },
+    "source": "tests/jq.test:762"
+  },
+  {
+    "id": "L29-update.ex2",
+    "leaf": "L29-update",
+    "needs": [
+      "L04-basics",
+      "L06-access",
+      "L09-additive",
+      "L29-update"
+    ],
+    "filter": ".foo |= .+1",
+    "input": {
+      "foo": 42
+    },
+    "expect": {
+      "o": [
+        {
+          "foo": 43
+        }
+      ]
+    },
+    "source": "tests/jq.test:1229"
+  },
+  {
+    "id": "L29-update.ex3",
+    "leaf": "L29-update",
+    "needs": [
+      "L04-basics",
+      "L06-access",
+      "L08-collections",
+      "L09-additive",
+      "L29-update"
+    ],
+    "filter": ".[0].a |= {\"old\":., \"new\":(.+1)}",
+    "input": [
+      {
+        "a": 1,
+        "b": 2
+      }
+    ],
+    "expect": {
+      "o": [
+        [
+          {
+            "a": {
+              "old": 1,
+              "new": 2
+            },
+            "b": 2
+          }
+        ]
+      ]
+    },
+    "source": "tests/jq.test:1249"
+  },
+  {
+    "id": "L29-update.ex4",
+    "leaf": "L29-update",
+    "needs": [
+      "L04-basics",
+      "L06-access",
+      "L07-iterate",
+      "L09-additive",
+      "L12-call",
+      "L16-def",
+      "L29-update"
+    ],
+    "filter": "def inc(x): x |= .+1; inc(.[].a)",
+    "input": [
+      {
+        "a": 1,
+        "b": 2
+      },
+      {
+        "a": 2,
+        "b": 4
+      },
+      {
+        "a": 7,
+        "b": 8
+      }
+    ],
+    "expect": {
+      "o": [
+        [
+          {
+            "a": 2,
+            "b": 2
+          },
+          {
+            "a": 3,
+            "b": 4
+          },
+          {
+            "a": 8,
+            "b": 8
+          }
+        ]
+      ]
+    },
+    "source": "tests/jq.test:1253"
+  },
+  {
+    "id": "L29-update.ex5",
+    "leaf": "L29-update",
+    "needs": [
+      "L04-basics",
+      "L07-iterate",
+      "L08-collections",
+      "L12-call",
+      "L15-try",
+      "L26-paths",
+      "L29-update"
+    ],
+    "filter": ".[] | try (getpath([\"a\",0,\"b\"]) |= 5) catch .",
+    "input": [
+      null,
+      {
+        "b": 0
+      },
+      {
+        "a": 0
+      },
+      {
+        "a": null
+      },
+      {
+        "a": [
+          0,
+          1
+        ]
+      },
+      {
+        "a": {
+          "b": 1
+        }
+      },
+      {
+        "a": [
+          {}
+        ]
+      },
+      {
+        "a": [
+          {
+            "c": 3
+          }
+        ]
+      }
+    ],
+    "expect": {
+      "o": [
+        {
+          "a": [
+            {
+              "b": 5
+            }
+          ]
+        },
+        {
+          "b": 0,
+          "a": [
+            {
+              "b": 5
+            }
+          ]
+        },
+        "Cannot index number with number (0)",
+        {
+          "a": [
+            {
+              "b": 5
+            }
+          ]
+        },
+        "Cannot index number with string (\"b\")",
+        "Cannot index object with number (0)",
+        {
+          "a": [
+            {
+              "b": 5
+            }
+          ]
+        },
+        {
+          "a": [
+            {
+              "c": 3,
+              "b": 5
+            }
+          ]
+        }
+      ]
+    },
+    "source": "tests/jq.test:1258"
+  },
+  {
+    "id": "L29-update.ex6",
+    "leaf": "L29-update",
+    "needs": [
+      "L04-basics",
+      "L07-iterate",
+      "L11-compare",
+      "L12-call",
+      "L20-map-select",
+      "L29-update"
+    ],
+    "filter": "(.[] | select(. >= 2)) |= empty",
+    "input": [
+      1,
+      5,
+      3,
+      0,
+      7
+    ],
+    "expect": {
+      "o": [
+        [
+          1,
+          0
+        ]
+      ]
+    },
+    "source": "tests/jq.test:1270"
+  },
+  {
+    "id": "L29-update.ex7",
+    "leaf": "L29-update",
+    "needs": [
+      "L04-basics",
+      "L07-iterate",
+      "L10-multiplicative",
+      "L11-compare",
+      "L12-call",
+      "L20-map-select",
+      "L29-update"
+    ],
+    "filter": ".[] |= select(. % 2 == 0)",
+    "input": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5
+    ],
+    "expect": {
+      "o": [
+        [
+          0,
+          2,
+          4
+        ]
+      ]
+    },
+    "source": "tests/jq.test:1274"
+  },
+  {
+    "id": "L29-update.ex8",
+    "leaf": "L29-update",
+    "needs": [
+      "L04-basics",
+      "L06-access",
+      "L12-call",
+      "L29-update"
+    ],
+    "filter": ".foo[1,4,2,3] |= empty",
+    "input": {
+      "foo": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5
+      ]
+    },
+    "expect": {
+      "o": [
+        {
+          "foo": [
+            0,
+            5
+          ]
+        }
+      ]
+    },
+    "source": "tests/jq.test:1278"
+  },
+  {
+    "id": "L29-update.ex9",
+    "leaf": "L29-update",
+    "needs": [
+      "L04-basics",
+      "L06-access",
+      "L07-iterate",
+      "L09-additive",
+      "L11-compare",
+      "L12-call",
+      "L15-try",
+      "L20-map-select",
+      "L29-update"
+    ],
+    "filter": "try ((map(select(.a == 1))[].a) |= .+1) catch .",
+    "input": [
+      {
+        "a": 0
+      },
+      {
+        "a": 1
+      }
+    ],
+    "expect": {
+      "o": [
+        "Invalid path expression near attempt to iterate through [{\"a\":1}]"
+      ]
+    },
+    "source": "tests/jq.test:1294"
+  },
+  {
+    "id": "L29-update.ex10",
+    "leaf": "L29-update",
+    "needs": [
+      "L04-basics",
+      "L15-try",
+      "L29-update"
+    ],
+    "filter": ". |= try . catch .",
+    "input": 1,
+    "expect": {
+      "o": [
+        1
+      ]
+    },
+    "source": "tests/jq.test:2236"
+  },
+  {
+    "id": "L29-update.ex11",
+    "leaf": "L29-update",
+    "needs": [
+      "L04-basics",
+      "L15-try",
+      "L29-update"
+    ],
+    "filter": ". |= try 2",
+    "input": 1,
+    "expect": {
+      "o": [
+        2
+      ]
+    },
+    "source": "tests/jq.test:2382"
+  },
+  {
+    "id": "L29-update.ex12",
+    "leaf": "L29-update",
+    "needs": [
+      "L04-basics",
+      "L15-try",
+      "L29-update"
+    ],
+    "filter": ". |= try 2 catch 3",
+    "input": 1,
+    "expect": {
+      "o": [
+        2
+      ]
+    },
+    "source": "tests/jq.test:2386"
+  }
+]
