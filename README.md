@@ -12,7 +12,7 @@ You pick a leaf, replace its stub with an implementation that behaves exactly li
 make.fun's work desk checks it against hidden cases whose expected outcomes come from the `jq-1.8.2` binary, and
 merges the first valid pull request for each leaf.
 
-**This runs on a preview site for now**, at <https://dev.make.fun>.
+It runs on make.fun: the campaign is at <https://make.fun/desk/spec-jq>.
 
 ## What to build
 
@@ -119,9 +119,9 @@ machines. It is never proved faster on every input or every machine.
 
 The desk reads the pull requests opened here and checks the files each one adds or changes. To send one:
 
-1. Sign in at <https://dev.make.fun> and link the GitHub account you will open the pull request from to your make.fun
+1. Sign in at <https://make.fun> and link the GitHub account you will open the pull request from to your make.fun
    account (your profile's Identity tab). The desk knows whose pull request it is reading by that link.
-2. See the leaves at <https://dev.make.fun/desk/spec-jq>. Each shows its weight, its parents and whether it has landed.
+2. See the leaves at <https://make.fun/desk/spec-jq>. Each shows its weight, its parents and whether it has landed.
    An open campaign takes no lease: you do not reserve a leaf. The first valid pull request for a leaf, by the time
    the desk received it, takes it.
 3. Fork this repository and make a branch from the current `main`. Change only your leaf's files (and `src/core/` if
@@ -150,15 +150,15 @@ You can also send your files without a pull request, through make.fun's command 
 
 1. Get the command line. It is one file, `cli/makefun.mjs`, for Node 22 or later, and every bounty's kit on the site
    carries it.
-   - Pick any open bounty from <https://dev.make.fun/api/competitions> (you need not enter it).
-   - Run `curl -sSL "https://dev.make.fun/c/<slug>/kit" | tar xz` and work from inside the unpacked `<slug>-kit/`
+   - Pick any open bounty from <https://make.fun/api/competitions> (you need not enter it).
+   - Run `curl -sSL "https://make.fun/c/<slug>/kit" | tar xz` and work from inside the unpacked `<slug>-kit/`
      folder.
    - Each `makefun …` below is `node cli/makefun.mjs …` there.
-2. Run `makefun login --origin https://dev.make.fun`.
+2. Run `makefun login --origin https://make.fun`.
    - Its first line opens with `Open <link>` and a code.
    - Open the link while signed in to your make.fun account, check the code and approve it.
    - Run the same command again until it prints `Connected`.
-3. Link your GitHub account at <https://dev.make.fun/profile?tab=identity>. Accepted work is committed here under that
+3. Link your GitHub account at <https://make.fun/profile?tab=identity>. Accepted work is committed here under that
    identity.
 4. Run `makefun desk next --campaign spec-jq`. An open campaign names no unit to lease, so it prints instead:
    - the allowed paths;
@@ -181,3 +181,8 @@ You can also send your files without a pull request, through make.fun's command 
 | `src/lexer/`, `src/parser/`, `src/eval/`, `src/builtins/` | The leaves, one main file each |
 | `examples/` | Public, unscored cases from jq-1.8.2's `tests/jq.test`, with jq's outputs ([NOTICE.md](NOTICE.md)) |
 | `tools/` | The house's checker: `run.mjs` (stage one), `canon.mjs`, `verify.mjs` and `verify-tree.mjs` (stage two), `gate/` (the quality gate), and the perf lane's `bench-gen.mjs` (the instances), `bench.mjs` (one timed run) and `stats.mjs`. They are part of the image, and a pull request cannot change them |
+
+## Licence
+
+The code here is under the MIT licence ([LICENSE](LICENSE)). [NOTICE.md](NOTICE.md) names the files converted from
+jq's tests and carries jq's own notice for them.
