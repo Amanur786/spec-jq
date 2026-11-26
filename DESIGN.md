@@ -490,6 +490,11 @@ before the leaf's pull request: each leaf's cases need its parents. **Wave** is 
 posted: wave 1 first, later waves as new versions of the case store. A leaf whose wave is not posted yet cannot pass.
 Every file named here is a stub in the seed.
 
+**Posted now: wave 1**, its 20 leaves L01 to L20. Waves 2, 3 and 4 are not posted yet, and this line changes when one
+is. Every wave-1 leaf outside G01-pipeline has L04-basics among its parents, so G01 is the first landing, and until it
+lands no other leaf can be taken. A leaf sent before its parents land is refused `out_of_scope`, and the refusal is
+charged.
+
 ### Wave 1: the core pipeline and the core builtins
 
 | Leaf | Weight | Layer | Parents | Group | Main file | Registers |
@@ -616,9 +621,19 @@ completes only part of a group is refused.
 | **G07-ieee** isfinite, finites and normals are defined through the predicates | L62, L63 | 2 |
 
 **Ownership.** Each piece of syntax, each node kind, each operator and each builtin belongs to exactly one leaf: the
-leaf whose cases exercise it. If your leaf needs something a parent exports, import it. If a parent's code is wrong,
-that is the parent's bug: it fails the parent's own cases, and the fix is a pull request on that leaf. A wave-4
-refinement belongs to the leaf that makes it, and changes the refined entry's answer only where that leaf's cases look.
+leaf whose cases exercise it. If your leaf needs something a parent exports, import it.
+
+**A bug in a landed parent.** A landed leaf passed every one of its own cases, so its bug sits where those cases never
+looked, and only a later leaf's cases find it. The desk credits no pull request for that fix. The parent's files are
+outside your leaf's owned paths, so sending them with your leaf is refused `out_of_scope`. Sending the fix alone newly
+passes no leaf: `not_reproduced`, or `not_isolated` when the parent is part of a claim group such as G01. Each of
+these refusals is charged. If the bug is in `src/core/`, you may fix it in your own pull request, as long as every case
+the head passes still passes. Otherwise, report it on make.fun's Discord (<https://discord.gg/makefun>): the filter,
+the input, what the landed code answers and what jq-1.8.2 answers. make.fun fixes `main` with a house commit,
+and your leaf can pass once that lands.
+
+A wave-4 refinement belongs to the leaf that makes it, and changes the refined entry's answer only where that leaf's
+cases look.
 
 ## Wave 4: conformance
 
@@ -837,6 +852,10 @@ and every check is recorded.
 5. **In your files.** Every file you send is in your leaf's (or group's) owned paths or in `src/core/**`. Any other
    file is refused `out_of_scope`. Allowed paths are `src/**/*.js`, `test/**/*.js` and `docs/leaves/*.md`, at most 24
    files.
+   - A test is `test/<leaf id>*.js`, for example `test/L05-vars.test.js`. A `.js` test under another name is outside
+     your leaf's paths: `out_of_scope`.
+   - A file outside the allowed paths is refused before any check, and its pull request is closed. That catches a
+     `.mjs` test, a change to `package.json` (a `test` script, say) and a harness or config file at the root.
 6. **No regression.** Every hidden case that passes on the head still passes with your files, including the
    composition cases that mix landed leaves. Breaking one is refused `wrong_output`.
 7. **The quality gate.** The gate runs over the merged tree as data, with the house's own configuration. Failing it is
@@ -848,6 +867,16 @@ and every check is recorded.
      - inline `eslint-` comments are ignored and reported, and an unused directive is an error;
      - no `@ts-` comment of any kind;
      - **warnings fail too**.
+   - **Easy to miss:**
+     - no globals means none in `test/` either, so a test cannot call `console`, `setTimeout` or `structuredClone`;
+     - no `TextEncoder` or `TextDecoder`, in `src/` or `test/`: count UTF-8 bytes from code points (`codePointAt`);
+     - in a lexer or a parser: a `case` that falls through needs a `// falls through` comment (`no-fallthrough`), a
+       `let` or `const` under a `case` needs braces round the case (`no-case-declarations`), and a backslash a regular
+       expression does not need is an error (`no-useless-escape`). `no-control-regex` is off, so a lexer may match
+       control characters;
+     - an empty block, `catch {}` included, is an error (`no-empty`), and so is a value assigned and never read
+       (`no-useless-assignment`);
+     - `README.md` "Checking on your own machine" runs the same ESLint configuration on your own files.
    - **In `src/`:**
      - only relative imports (`./`, `../`): no `node:` builtin, no package;
      - no dynamic `import()` and no `import.meta`;

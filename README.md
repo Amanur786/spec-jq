@@ -23,17 +23,74 @@ It runs on make.fun: the campaign is at <https://make.fun/desk/spec-jq>.
    - **The parser's tables, the AST and the evaluator's calling convention**: generators, and the order of outputs.
    - **Path mode, and the layers and imports.**
 2. Pick a leaf from DESIGN.md's leaf table.
-   - Its **parents** must have landed already: their stubs are gone from `main`.
-   - Its **wave** must be posted: wave 1 first, later waves as the house posts their cases.
+   - **The first landing is G01-pipeline**: L01-api, L02-lexer, L03-parser and L04-basics, in one pull request. Every
+     other wave-1 leaf has L04-basics among its parents, so until G01 lands it is the only work the desk can take.
+   - Its **parents** must have landed already: their stubs are gone from `main`. A leaf sent before its parents land
+     is refused `out_of_scope`, and that refusal is charged: it lowers how many checks your account gets in a day.
+   - Its **wave** must be posted. Wave 1 is posted now. Later waves come as the house posts their cases, and
+     DESIGN.md "Leaves" says which waves are posted.
    - A **claim group** (G01 to G07) lands whole, in one pull request.
 3. Replace the leaf's main file, and add any helper files in its private directory beside it.
    - Optionally add tests as `test/<leaf id>*.js` and notes as `docs/leaves/<leaf id>.md`.
    - Change `src/core/**` only if your leaf needs it. Every leaf shares it, and breaking a landed leaf is a regression.
    - Touch no other leaf's files.
-4. Check your work against jq 1.8.2 itself, on your own machine: its manual (jqlang.org/manual/v1.8) and its source
-   at tag `jq-1.8.2` say what every construct does and how every message reads.
+4. Check your work against jq 1.8.2 itself, on your own machine (see "Checking on your own machine" below). Its
+   manual (jqlang.org/manual/v1.8) and its source at tag `jq-1.8.2` say what every construct does and how every
+   message reads.
    - `examples/` holds cases converted from jq's own `tests/jq.test`, sorted by leaf, each with jq's expected outputs.
      They show the case shape and are **not scored**.
+
+## Checking on your own machine
+
+The hidden cases are not here, so nothing below is the check. It is how close you can get to it before you send.
+Run it from the repository's root with node 22 or later.
+
+**jq itself.** Every hidden case's expected outcome comes from jq 1.8.2, and the same binary is public:
+
+- a release binary for Linux, macOS or Windows from <https://github.com/jqlang/jq/releases/tag/jq-1.8.2>;
+- or the official image, `ghcr.io/jqlang/jq:1.8.2`, which runs that binary:
+  `echo '{"a":[1,2]}' | docker run --rm -i ghcr.io/jqlang/jq:1.8.2 -c '.a[]'`.
+
+`jq --version` prints `jq-1.8.2`. `echo '{"a":[1,2]}' | jq -c '.a[]'` prints, one a line, the values
+`jq('.a[]', {a: [1, 2]})` must yield. Compare them as JSON values: jq keeps a number literal's text (`1.000`), and
+waves 1 to 3 never case that. For a filter that fails, run `try (<filter>) catch .`: it prints the outputs before the
+error, then the error's value, which is what a case compares. A filter jq cannot compile makes it exit with status 3.
+
+**The examples, through the checker's first stage.** `tools/run.mjs` is the runner a check uses. Point it at
+`examples/`:
+
+```sh
+node tools/run.mjs --cases examples --out /tmp/spec-jq-result.json
+```
+
+It writes every case's record in the checker's canonical text (`tools/canon.mjs`) and compares nothing. This lists the
+examples whose record is not jq's:
+
+```sh
+node --input-type=module -e '
+import { readFileSync, readdirSync } from "node:fs";
+import { canonical } from "./tools/canon.mjs";
+const { records } = JSON.parse(readFileSync("/tmp/spec-jq-result.json", "utf8"));
+for (const f of readdirSync("examples").filter((n) => n.endsWith(".json")))
+  for (const c of JSON.parse(readFileSync(`examples/${f}`, "utf8")))
+    if (records[c.id] !== canonical(c.expect)) console.log(c.id, records[c.id]);
+'
+```
+
+An example can pass only once every leaf in its `needs` is built, so on a fresh tree most of them fail with
+`not implemented`.
+
+**The linter.** The gate's ESLint configuration is `tools/gate/eslint.config.mjs`, and `tools/gate/package-lock.json`
+pins ESLint and its rules. Install them once, then lint the files you will send:
+
+```sh
+(cd tools/gate && npm ci)
+tools/gate/node_modules/.bin/eslint -c tools/gate/eslint.config.mjs --max-warnings 0 src/eval/variables.js test/L05-vars.test.js
+```
+
+That is the gate's ESLint part, the same rules a check applies. DESIGN.md "What a pull request must meet" lists them,
+and the ones easy to miss. The layer check (dependency-cruiser) and the duplication check (jscpd) run only in the
+check.
 
 ## The acceptance bar, in plain words
 
@@ -121,9 +178,10 @@ The desk reads the pull requests opened here and checks the files each one adds 
 
 1. Sign in at <https://make.fun> and link the GitHub account you will open the pull request from to your make.fun
    account (your profile's Identity tab). The desk knows whose pull request it is reading by that link.
-2. See the leaves at <https://make.fun/desk/spec-jq>. Each shows its weight, its parents and whether it has landed.
-   An open campaign takes no lease: you do not reserve a leaf. The first valid pull request for a leaf, by the time
-   the desk received it, takes it.
+2. See the campaign at <https://make.fun/desk/spec-jq>. It lists the leaves credited so far, by name, and whether each
+   has landed. Every leaf's weight and parents are in DESIGN.md's leaf table, and `main` settles the rest: a leaf has
+   landed once its stub is gone. An open campaign takes no lease: you do not reserve a leaf. The first valid pull
+   request for a leaf, by the time the desk received it, takes it.
 3. Fork this repository and make a branch from the current `main`. Change only your leaf's files (and `src/core/` if
    you must).
 4. Open the pull request against `main`. One leaf, or one claim group, to a pull request.
