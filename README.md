@@ -216,8 +216,11 @@ You can also send your files without a pull request, through make.fun's command 
    - Its first line opens with `Open <link>` and a code.
    - Open the link while signed in to your make.fun account, check the code and approve it.
    - Run the same command again until it prints `Connected`.
-3. Link your GitHub account at <https://make.fun/profile?tab=identity>. Accepted work is committed here under that
-   identity.
+3. Linking your GitHub account at <https://make.fun/profile?tab=identity> is optional for files sent this way: it is
+   how this repository credits your commits, under your GitHub identity.
+   - Without it your credit still counts, and its record commit waits until you link one.
+   - If you link it, leave it shown on your profile: `makefun desk submit` answers `github_unlinked` to an account that
+     hides it, since accepted work is committed here under that login.
 4. Run `makefun desk next --campaign spec-jq`. An open campaign names no unit to lease, so it prints instead:
    - the allowed paths;
    - the campaign's open unit;
