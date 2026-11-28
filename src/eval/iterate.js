@@ -1,18 +1,38 @@
-// L07-iterate: iteration, `.[]` over arrays and objects. Its row is in DESIGN.md "Leaves". The seed's stub:
-// everything it registers and exports throws this leaf's not-implemented JqError; the leaf's pull request replaces
-// it whole.
+// L07-iterate: iteration, `.[]` and `.[]?` over arrays and objects (DESIGN.md "Leaves"). The term runs first, and
+// each of its outputs is walked in turn. An optional `.[]?` drops only its own error, the one the iteration raises:
+// an error of the term before it still propagates.
 
-import { notImplemented } from '../core/errors.js';
+import { evaluate } from '../core/eval.js';
+import { JqError } from '../core/errors.js';
+import { dumpTrunc } from '../core/dump.js';
 import { defineNode, defineSyntax } from '../core/registry.js';
+import { isObject, typeOf } from '../core/value.js';
 
-const LEAF = 'L07-iterate';
-const stub = () => notImplemented(LEAF);
-
-defineSyntax('postfix', '[]', stub);
-defineNode('Iterate', stub);
-
-// entriesOf(value): the [key, value] pairs `.[]` walks, in order (an array's keys are its indices); jq's error for a
-// value that cannot be iterated.
-export function entriesOf() {
-  return notImplemented(LEAF);
+function iterateError(value) {
+  return new JqError(`Cannot iterate over ${typeOf(value)} (${dumpTrunc(value)})`);
 }
+
+function iterable(value) {
+  return Array.isArray(value) || isObject(value);
+}
+
+/** The [key, value] pairs `.[]` walks, in order (an array's keys are its indices); jq's error otherwise. */
+export function entriesOf(value) {
+  if (Array.isArray(value)) return value.map((v, i) => [i, v]);
+  if (isObject(value)) return Object.keys(value).map((k) => [k, value[k]]);
+  throw iterateError(value);
+}
+
+defineSyntax('postfix', '[]', (p, left) => {
+  const node = { kind: 'Iterate', target: left };
+  if (p.accept('?')) node.optional = true;
+  return node;
+});
+
+defineNode('Iterate', function* iterate(node, input, env) {
+  for (const value of evaluate(node.target, input, env)) {
+    if (node.optional && !iterable(value)) continue;
+    if (Array.isArray(value)) yield* value;
+    else for (const [, v] of entriesOf(value)) yield v;
+  }
+});
