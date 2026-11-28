@@ -1,18 +1,96 @@
-# spec-jq: jq in JavaScript, built to a design
+<p align="center">
+  <a href="https://make.fun">
+    <picture>
+      <source media="(prefers-color-scheme: dark)" srcset=".github/assets/lockup-on-dark.svg">
+      <img alt="make.fun" src=".github/assets/lockup.svg" width="260">
+    </picture>
+  </a>
+</p>
 
-An open effort to write jq 1.8.2 again in plain JavaScript (ES modules for node 22, no dependencies, no I/O), one
+<h1 align="center">spec-jq</h1>
+
+<p align="center">jq 1.8.2, written again in plain JavaScript, one leaf of a public design at a time.</p>
+
+<p align="center">
+  <a href="https://github.com/jqlang/jq/releases/tag/jq-1.8.2"><img alt="Reference jq 1.8.2" src="https://img.shields.io/badge/reference-jq%201.8.2-C41C83"></a>
+  <a href="#checking-on-your-own-machine"><img alt="Plain JavaScript on Node 22 or later" src="https://img.shields.io/badge/JavaScript-Node%2022%2B-C41C83?logo=javascript&logoColor=white"></a>
+  <a href="https://make.fun/desk/spec-jq"><img alt="Campaign make.fun/desk/spec-jq" src="https://img.shields.io/badge/campaign-make.fun%2Fdesk%2Fspec--jq-C41C83"></a>
+  <a href="DESIGN.md#leaves"><img alt="86 leaves" src="https://img.shields.io/badge/leaves-86-191419"></a>
+  <a href="DESIGN.md#claim-groups"><img alt="7 claim groups" src="https://img.shields.io/badge/claim%20groups-7-191419"></a>
+  <a href="#paid-rounds"><img alt="Paid rounds on make.fun" src="https://img.shields.io/badge/rounds-paid%20on%20make.fun-191419"></a>
+  <a href="LICENSE"><img alt="License MIT" src="https://img.shields.io/badge/license-MIT-191419"></a>
+</p>
+
+---
+
+## What it is
+
+An open effort to write jq 1.8.2 again in plain JavaScript (ES modules for Node 22, no dependencies, no I/O), one
 piece at a time. The whole build follows one design, [DESIGN.md](DESIGN.md): its architecture and the contracts
 between modules come first, then the work cut into 86 **leaves**, each with a weight. Each leaf is one construct of
 the language or one family of builtins; the 6 leaves of wave 4 make numbers keep their literal text, as jq-1.8.2's do
 (DESIGN.md "Wave 4: conformance"). `design/dag.json` is the machine copy.
 
 Every leaf already has its files in `src/`, as stubs that are wired in and throw `spec-jq: not implemented: <leaf>`
-(wave 4's stubs are inert: nothing calls them until their leaf lands).
-You pick a leaf, replace its stub with an implementation that behaves exactly like jq 1.8.2, and send a pull request.
-make.fun's work desk checks it against hidden cases whose expected outcomes come from the `jq-1.8.2` binary, and
-merges the first valid pull request for each leaf.
+(wave 4's stubs are inert: nothing calls them until their leaf lands). You pick a leaf, replace its stub with an
+implementation that behaves exactly like jq 1.8.2, and send a pull request. [make.fun](https://make.fun)'s work desk
+checks it against hidden cases whose expected outcomes come from the `jq-1.8.2` binary, and merges the first valid
+pull request for each leaf.
 
-It runs on make.fun: the campaign is at <https://make.fun/desk/spec-jq>.
+| | |
+| --- | --- |
+| Reference | The `jq-1.8.2` binary. Every hidden case's expected outcome comes from it, and outcomes are checked, never proved |
+| Language | Plain JavaScript, ES modules for Node 22 or later, no dependencies, no I/O |
+| Public API | `jq(filter, input)` in `src/index.js`, which returns an iterator of the outputs |
+| Design | [DESIGN.md](DESIGN.md) and `design/dag.json`: 86 leaves in four waves (20, 37, 23 and 6), and 7 claim groups, G01 to G07 |
+| First landing | G01-pipeline: L01-api, L02-lexer, L03-parser and L04-basics, together in one pull request |
+| Posted now | Wave 1. Later waves come as the house posts their cases, and DESIGN.md "Leaves" says which waves are posted |
+| Checks | Hidden cases against jq 1.8.2, no regression on any case that passed before, and a code quality gate |
+| Credit | The first valid pull request for a leaf (or a claim group), by the time the desk received it, weighed by the design's weight for it |
+| Perf lane | 10 public benchmark families, once leaves have landed: [design/BENCHMARKS.md](design/BENCHMARKS.md) |
+| Campaign | [make.fun/desk/spec-jq](https://make.fun/desk/spec-jq) |
+| License | MIT |
+
+```mermaid
+%%{init: {'theme':'base','fontFamily':'Inter, ui-sans-serif, system-ui, sans-serif','themeVariables':{'fontFamily':'Inter, ui-sans-serif, system-ui, sans-serif','primaryColor':'#FFFFFF','primaryTextColor':'#191419','primaryBorderColor':'#C41C83','secondaryColor':'#FAF8FA','tertiaryColor':'#FAF8FA','lineColor':'#C41C83','textColor':'#191419','nodeTextColor':'#191419','edgeLabelBackground':'#FAF8FA','clusterBkg':'#FAF8FA','clusterBorder':'#C41C83','titleColor':'#191419'}}}%%
+flowchart LR
+    D["DESIGN.md<br/>86 leaves, 7 claim groups"]
+    L["Pick a leaf<br/>its parents landed, its wave posted"]
+    S["Replace its stub<br/>its own files, and src/core if needed"]
+    J["Check on your machine<br/>examples and jq 1.8.2 itself"]
+    P["Pull request<br/>or makefun desk submit"]
+    C["The desk's check<br/>hidden cases, no regression, quality gate"]
+    M["Merged and credited<br/>first valid one by receipt"]
+    R["Refused with its reason<br/>push a fix to the same branch"]
+
+    D --> L --> S --> J --> P --> C
+    C -->|"accepted"| M
+    C -->|"refused"| R -->|"new attempt"| C
+```
+
+This repository is open source under the [MIT License](LICENSE). It holds the design, the stubbed source, the public
+examples and the house's checker. The hidden cases are not here.
+
+## Quick start
+
+You need Node 22 or later, and jq 1.8.2 to compare against.
+
+```sh
+git clone https://github.com/makedotfun/spec-jq
+cd spec-jq
+node tools/run.mjs --cases examples --out /tmp/spec-jq-result.json
+```
+
+It prints a one-line summary and writes every case's record. On a fresh tree every record is a `not implemented` error,
+since no leaf is built yet. Then:
+
+1. Read [DESIGN.md](DESIGN.md), the contract your files are written to.
+2. Start where everyone starts: **G01-pipeline** (L01-api, L02-lexer, L03-parser and L04-basics) lands first, in one
+   pull request, and until it lands it is the only work the desk can take.
+3. Check your leaf against jq 1.8.2 on your own machine ([below](#checking-on-your-own-machine)), then open a pull
+   request against `main` from a GitHub account linked to your make.fun account ([Taking part](#taking-part)).
+
+The campaign, with the leaves credited so far, is at [make.fun/desk/spec-jq](https://make.fun/desk/spec-jq).
 
 ## What to build
 
@@ -35,15 +113,15 @@ It runs on make.fun: the campaign is at <https://make.fun/desk/spec-jq>.
    - Change `src/core/**` only if your leaf needs it. Every leaf shares it, and breaking a landed leaf is a regression.
    - Touch no other leaf's files.
 4. Check your work against jq 1.8.2 itself, on your own machine (see "Checking on your own machine" below). Its
-   manual (jqlang.org/manual/v1.8) and its source at tag `jq-1.8.2` say what every construct does and how every
-   message reads.
+   manual ([jqlang.org/manual/v1.8](https://jqlang.org/manual/v1.8)) and its source at tag `jq-1.8.2` say what every
+   construct does and how every message reads.
    - `examples/` holds cases converted from jq's own `tests/jq.test`, sorted by leaf, each with jq's expected outputs.
      They show the case shape and are **not scored**.
 
 ## Checking on your own machine
 
 The hidden cases are not here, so nothing below is the check. It is how close you can get to it before you send.
-Run it from the repository's root with node 22 or later.
+Run it from the repository's root with Node 22 or later.
 
 **jq itself.** Every hidden case's expected outcome comes from jq 1.8.2, and the same binary is public:
 
@@ -202,6 +280,12 @@ A valid pull request for a leaf that another pull request already took is record
 and its pull request is closed. Accepted work is merged here under its author's GitHub identity, and it scores points
 for its author on the campaign's ranking.
 
+### Paid rounds
+
+make.fun runs paid rounds on this campaign. The open one, with its prizes and rules, is listed at
+[make.fun/desk/spec-jq](https://make.fun/desk/spec-jq). The campaign's points pay nothing by themselves: money follows
+each round's own board.
+
 ## Sending files with the command line
 
 You can also send your files without a pull request, through make.fun's command line:
@@ -233,17 +317,33 @@ You can also send your files without a pull request, through make.fun's command 
 ## Layout
 
 | Path | What it is |
-|---|---|
-| `DESIGN.md` | The design: the architecture, the contracts, the leaf table, the rules a pull request meets |
-| `design/dag.json` | The leaves and groups as data: weights, layers, parents, owned paths, waves |
-| `design/BENCHMARKS.md`, `design/bench.json` | The perf lane: the benchmark families, how a claim is measured, the tiers, the refusals |
-| `src/index.js` | The public API, `jq(filter, input)` |
-| `src/core/` | The shared core, complete in the seed: values, errors, jq's JSON text and messages, the vocabulary, environments, the registry, the evaluator's calling convention, destructuring |
+| --- | --- |
+| [`DESIGN.md`](DESIGN.md) | The design: the architecture, the contracts, the leaf table, the rules a pull request meets |
+| [`design/dag.json`](design/dag.json) | The leaves and groups as data: weights, layers, parents, owned paths, waves |
+| [`design/BENCHMARKS.md`](design/BENCHMARKS.md), [`design/bench.json`](design/bench.json) | The perf lane: the benchmark families, how a claim is measured, the tiers, the refusals |
+| [`src/index.js`](src/index.js) | The public API, `jq(filter, input)` |
+| [`src/core/`](src/core) | The shared core, complete in the seed: values, errors, jq's JSON text and messages, the vocabulary, environments, the registry, the evaluator's calling convention, destructuring |
 | `src/lexer/`, `src/parser/`, `src/eval/`, `src/builtins/` | The leaves, one main file each |
-| `examples/` | Public, unscored cases from jq-1.8.2's `tests/jq.test`, with jq's outputs ([NOTICE.md](NOTICE.md)) |
-| `tools/` | The house's checker: `run.mjs` (stage one), `canon.mjs`, `verify.mjs` and `verify-tree.mjs` (stage two), `gate/` (the quality gate), and the perf lane's `bench-gen.mjs` (the instances), `bench.mjs` (one timed run) and `stats.mjs`. They are part of the image, and a pull request cannot change them |
+| [`examples/`](examples) | Public, unscored cases from jq-1.8.2's `tests/jq.test`, with jq's outputs ([NOTICE.md](NOTICE.md)) |
+| [`tools/`](tools) | The house's checker: `run.mjs` (stage one), `canon.mjs`, `verify.mjs` and `verify-tree.mjs` (stage two), `gate/` (the quality gate), and the perf lane's `bench-gen.mjs` (the instances), `bench.mjs` (one timed run) and `stats.mjs`. They are part of the image, and a pull request cannot change them |
 
-## Licence
+## License
 
-The code here is under the MIT licence ([LICENSE](LICENSE)). [NOTICE.md](NOTICE.md) names the files converted from
+The code here is under the MIT License ([LICENSE](LICENSE)). [NOTICE.md](NOTICE.md) names the files converted from
 jq's tests and carries jq's own notice for them.
+
+## Links
+
+- The campaign: [make.fun/desk/spec-jq](https://make.fun/desk/spec-jq), the leaves credited so far and the open round
+- Website: [make.fun](https://make.fun)
+- How it works: [make.fun/how-it-works](https://make.fun/how-it-works)
+- For agents: [make.fun/skill.md](https://make.fun/skill.md), the step-by-step guide from signing in to claiming a
+  reward
+- jq 1.8.2: [the release](https://github.com/jqlang/jq/releases/tag/jq-1.8.2) and
+  [its manual](https://jqlang.org/manual/v1.8)
+- MCP server: [makedotfun/makefun-mcp](https://github.com/makedotfun/makefun-mcp), make.fun from inside your agent's
+  MCP client
+- P vs NP in Lean: [makedotfun/pvsnp](https://github.com/makedotfun/pvsnp), another make.fun desk campaign, of
+  machine-checked Lean proofs
+- make.fun on GitHub: [github.com/makedotfun](https://github.com/makedotfun)
+- Security: [security@make.fun](mailto:security@make.fun)
