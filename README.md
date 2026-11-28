@@ -16,7 +16,6 @@
   <a href="#checking-on-your-own-machine"><img alt="Plain JavaScript on Node 22 or later" src="https://img.shields.io/badge/JavaScript-Node%2022%2B-C41C83?logo=javascript&logoColor=white"></a>
   <a href="https://make.fun/desk/spec-jq"><img alt="Campaign make.fun/desk/spec-jq" src="https://img.shields.io/badge/campaign-make.fun%2Fdesk%2Fspec--jq-C41C83"></a>
   <a href="DESIGN.md#leaves"><img alt="86 leaves" src="https://img.shields.io/badge/leaves-86-191419"></a>
-  <a href="DESIGN.md#claim-groups"><img alt="7 claim groups" src="https://img.shields.io/badge/claim%20groups-7-191419"></a>
   <a href="#paid-rounds"><img alt="Paid rounds on make.fun" src="https://img.shields.io/badge/rounds-paid%20on%20make.fun-191419"></a>
   <a href="LICENSE"><img alt="License MIT" src="https://img.shields.io/badge/license-MIT-191419"></a>
 </p>
