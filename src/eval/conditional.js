@@ -1,12 +1,28 @@
-// L14-if: `if C then A elif C2 then B else D end`, the optional else, every output of the condition. Its row is in
-// DESIGN.md "Leaves". The seed's stub: everything it registers throws this leaf's not-implemented JqError; the leaf's
-// pull request replaces it whole.
-
-import { notImplemented } from '../core/errors.js';
+import { evaluate } from '../core/eval.js';
 import { defineNode, defineSyntax } from '../core/registry.js';
+import { truthy } from '../core/value.js';
 
-const LEAF = 'L14-if';
-const stub = () => notImplemented(LEAF);
+function parseClause(p) {
+  const cond = p.parseQuery();
+  p.expect('then');
+  const then = p.parseQuery();
+  const otherwise = p.accept('elif') ? parseClause(p) : p.accept('else') ? p.parseQuery() : null;
+  return { kind: 'If', cond, then, else: otherwise };
+}
 
-defineSyntax('prefix', 'if', stub);
-defineNode('If', stub);
+function parseIf(p) {
+  const node = parseClause(p);
+  p.expect('end');
+  return node;
+}
+
+function* evaluateIf(node, input, env) {
+  for (const value of evaluate(node.cond, input, env)) {
+    const branch = truthy(value) ? node.then : node.else;
+    if (branch === null) yield input;
+    else yield* evaluate(branch, input, env);
+  }
+}
+
+defineSyntax('prefix', 'if', parseIf);
+defineNode('If', evaluateIf);
