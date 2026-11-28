@@ -1,14 +1,24 @@
-// L13-logic: `and` and `or`, with jq's short-circuit over generators. Its row is in DESIGN.md "Leaves". The seed's
-// stub: everything it registers throws this leaf's not-implemented JqError; the leaf's pull request replaces it
-// whole.
-
-import { notImplemented } from '../core/errors.js';
+import { evaluate } from '../core/eval.js';
 import { defineNode, defineSyntax } from '../core/registry.js';
+import { truthy } from '../core/value.js';
 
-const LEAF = 'L13-logic';
-const stub = () => notImplemented(LEAF);
+function parseLogic(p, left, token) {
+  const kind = token.value === 'and' ? 'And' : 'Or';
+  return { kind, left, right: p.parseRight(token) };
+}
 
-defineSyntax('infix', 'and', stub);
-defineSyntax('infix', 'or', stub);
-defineNode('And', stub);
-defineNode('Or', stub);
+function* evaluateLogic(node, input, env) {
+  const shortCircuit = node.kind === 'Or';
+  for (const left of evaluate(node.left, input, env)) {
+    if (truthy(left) === shortCircuit) {
+      yield shortCircuit;
+    } else {
+      for (const right of evaluate(node.right, input, env)) yield truthy(right);
+    }
+  }
+}
+
+defineSyntax('infix', 'and', parseLogic);
+defineSyntax('infix', 'or', parseLogic);
+defineNode('And', evaluateLogic);
+defineNode('Or', evaluateLogic);
