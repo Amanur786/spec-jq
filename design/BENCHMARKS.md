@@ -25,6 +25,10 @@ frozen head of `main` on which every leaf it needs has landed, which its tiers c
 own anchor and opens on its own; until its anchor is named, it cannot be claimed and no check guards it. The first five
 need wave-1 leaves only.
 
+No family has an anchor yet. The round `desk-spec-jq-20261127`, which closes 2026-12-01 19:00 UTC, is scored on leaves
+alone: the perf lane stays closed for it, and no perf credit counts toward its points or places. Anchors are named for
+the next round.
+
 | Family | Stresses | Needs (landed on its anchor) | Instances |
 |---|---|---|---|
 | **B01-compile** | Parse and compile. One program of about 8 KB a run: a few defs, then an object of dozens of keys whose values are nested arithmetic, comparisons, `if`/`elif`, interpolation, `reduce`, `try`, calls and small constructions, over a small input. The program is cheap to run, so the lexer, the parser, name resolution and any compile step dominate | wave 1 (L01 to L20) | 680 |
