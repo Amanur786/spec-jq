@@ -1,7 +1,8 @@
 // What a jq run throws (DESIGN.md "Errors"). JqError is a runtime error: its `value` is exactly what jq's
 // `try F catch .` sees, a message string for every error jq raises itself. JqCompileError is a program jq refuses
 // to compile: its message is never compared, only its name. Break is the signal `break $name` sends to its `label`:
-// not an Error, so no `try` ever catches it. notImplemented() is a stub's one statement.
+// not an Error, but a `try` between the break and its label stops it as jq-1.8.2's does (`catch` runs on the break's
+// value), and so does a `?//` alternative before the last. notImplemented() is a stub's one statement.
 
 /** A runtime error of the program; `value` is any jq value. */
 export class JqError extends Error {

@@ -46,6 +46,19 @@ in waves 1 to 3 needs to know about wave 4.
 
 `jq` keeps no state from one call to the next that changes an answer.
 
+### The platform
+
+Every expected record is what jq-1.8.2's linux-amd64 release binary answers (static glibc 2.39, the binary
+`ghcr.io/jqlang/jq:1.8.2` runs), run with an empty environment: the C locale and UTC. Where jq's answer depends on its
+platform, this design follows that binary:
+
+- strftime's `%Z` writes `GMT`;
+- `%c`, `%x`, `%X`, `%r` and `%p`, and the day and month names, are the C locale's;
+- `gamma` is `lgamma` (glibc's alias; jq on macOS maps it to `tgamma`);
+- a libm builtin answers as glibc's does, and a case of one whose result is not exact is posted only where
+  JavaScript's answer agrees ([Out of scope](#out-of-scope-and-where-this-design-parts-from-jq), "Math beyond IEEE
+  basics").
+
 ## Values
 
 jq values are plain JSON values, and nothing else:
@@ -80,9 +93,12 @@ jq values are plain JSON values, and nothing else:
 - `JqCompileError(message)`: a syntax error, an unbound `$name`, an unknown `name/arity`, a `break` with no label.
 - `Break(label)`: what `break $name` throws on its way to its `label`. It is not an `Error`. In jq-1.8.2 a break is
   an error: a label is a `try` over a value of its own, `{"__jq": <n>}`, and a `try` between a break and its label
-  catches that value (`label $f | try break $f catch .` gives `{"__jq":0}`). No hidden case holds a `break` inside a
-  `try`, a postfix `?` or a `?//` binder within its label, so a break that a `try` lets through and one that it
-  catches answer every case alike.
+  catches that value (`label $f | try break $f catch .` gives `{"__jq":0}`). A bare `try` or a postfix `?` swallows
+  it (`[label $f | 1, (try break $f), 2]` is `[1,2]`), a `?//` alternative before the last moves on to the next one
+  as it does on an error, and a handler that raises the value again (`catch error`) breaks to the label. `<n>` counts
+  the labels the run has entered, across inputs too, so only the run's first label gives `0`. No hidden case holds a
+  `break` inside a `try`, a postfix `?` or a `?//` binder within its label, so a break that a `try` lets through and
+  one that it catches answer every case alike.
 - `notImplemented(leaf)`: a stub's body. It throws a `JqError` whose value is `spec-jq: not implemented: <leaf id>`.
   That string is never a jq message, so a stub never passes a case.
 
@@ -382,6 +398,86 @@ the leaf's not-implemented error on its first step, before any argument is evalu
 giving no output (`first(empty)`, `limit(0; 1)`). The leaf's pull request picks the right form. Wave 4 registers no
 builtin, and its stubs are inert ([Wave 4: conformance](#wave-4-conformance), "Stubs").
 
+### Wave 3: what jq-1.8.2 answers
+
+Where jq's manual is silent or loose, this is what jq-1.8.2 answers on [the platform](#the-platform), and what the
+wave-3 cases hold.
+
+**Formats (L58, L59).**
+
+- @csv and @tsv raise `<type> (<value>) cannot be csv-formatted, only array` (`tsv` for @tsv) for an input that is not
+  an array, and `<type> (<value>) is not valid in a csv row` for an array or object in the row, @tsv included. @sh
+  quotes a string input or each string of an array, writes numbers, booleans and null bare, and raises `<type>
+  (<value>) can not be escaped for shell` for an array or object. U+0000 is written `\0`.
+- jq-1.8.2 has no `@base32` and no `@base32d`: `@base32`, `@base32d` and `format("base32")` raise `base32 is not a
+  valid format` and `base32d is not a valid format`, as every unknown format does (L57). L59 registers `base32` and
+  `base32d` as formats that raise exactly that, so a program naming them fails as jq does; its formats are `@base64`
+  and `@base64d`.
+- `@base64d` reads up to the first `=`, accepts missing padding and ignores trailing bits, raises `string (<text>)
+  trailing base64 byte found` for one leftover character and `string (<text>) is not valid base64 data` for a
+  character outside the alphabet (a non-string input is tostring'd first), and writes U+FFFD for invalid UTF-8 in the
+  result.
+
+**Arrays and streams (L60, L61, L77, L78).**
+
+- transpose pads with null; `combinations(n)` takes n copies of the input (`[range(n)]`).
+- bsearch on an unsorted array gives the binary search's answer, its probes those of jq-1.8.2's (low 0, high the
+  length, exclusive; the midpoint `floor((low + high) / 2)`; the first equal one found returned); a non-array input
+  raises `<type> (<value>) cannot be searched from`.
+- `truncate_stream(stream)` takes its depth from its input and runs the stream on null.
+- INDEX's keys are `tostring` of the index expression, in the order rows first set them, integer-like keys included.
+
+**Math (G07, L64 to L69).**
+
+- `isinfinite`, `isnan`, `isnormal` and `isfinite` give false on a value that is not a number; none raises.
+  `isfinite` is `type == "number" and (isinfinite | not)`, so `isfinite(nan)` is true and `finites` keeps nan.
+- `round` rounds half away from zero, `rint` and `nearbyint` half to even.
+- `abs` is `if . < 0 then -. else . end`: it keeps -0 and every value that does not sort below 0, and raises `<type>
+  (<value>) cannot be negated` for null and booleans.
+- `fmin` and `fmax` ignore one NaN and return their first argument on a tie of zeros. `pow` follows C99 Annex F
+  (`pow(1; nan)` and `pow(-1; ±infinite)` are 1). `fdim(x; y)` is +0 whenever `x <= y`.
+- `ldexp` and `scalbln` truncate the exponent toward zero. `scalb` with an exponent that is not an integer gives nan.
+- `significand(0)` is 0, `logb(0)` is -infinite, `logb(±infinite)` is infinite. `frexp` gives `[mantissa, exponent]`
+  (`frexp(±infinite)` is `[±infinite, 0]`, `frexp(nan)` `[nan, 0]`), `modf` gives `[fraction, integer]`
+  (`modf(±infinite)` is `[±0, ±infinite]`).
+- `gamma` is `lgamma` ([The platform](#the-platform)). `lgamma_r` gives `[value, sign]`. `jn(n; x)` and `yn(n; x)`
+  truncate the order n toward zero.
+- Every math builtin of L64 to L69 but `abs` raises `<type> (<value>) number required` for its first argument that is
+  not a number.
+
+**Regular expressions (L70 to L73).** The regex builtins follow Oniguruma 6.9.10 under jq's Perl-NG syntax, over the
+subset the hidden cases hold ([Out of scope](#out-of-scope-and-where-this-design-parts-from-jq) names what is
+outside it):
+
+- flags `g i x n` as jq documents them, `m` and `p` both making `.` match a newline, `s` changing nothing, and `l`
+  taking the longest match anywhere in the searched text (the earliest on a tie);
+- `^` and `$` anchor the whole text, `$` also before a final newline;
+- offsets and lengths count code points;
+- a group that does not take part is `{"offset": -1, "length": 0, "string": null, "name": <its name or null>}`;
+- scan gives each match's string, or the array of its groups' strings when the regex has groups; `split(re; flags)` is
+  `[splits(re; flags)]`;
+- a replacement of sub and gsub runs on the object of the match's named captures. One of several outputs gives as
+  many results, the result of index i replacing every match by that match's output i (builtin.jq's `.result[$ix]`),
+  not the outputs multiplied over the matches; a replacement with no output gives the input unchanged;
+- scan joins its flags as `"g" + flags`, splits, split/2 and gsub as `flags + "g"`, and the replacement is joined by
+  `+`, so a value that is no string there raises the `+` operator's message (`string ("g") and number (1) cannot be
+  added`);
+- messages: `<flags> is not a valid modifier string`, `<type> (<value>) cannot be matched, as it is not a string`,
+  `<type> (<value>) is not a string`, and `<type> not a string or array` from the one-argument forms.
+
+**Time (L74 to L76).** Time is UTC ([The platform](#the-platform)).
+
+- gmtime truncates toward zero and adds the input's `x - floor(x)` to the seconds.
+- mktime reads the first 8 fields (a missing one is 0, each truncated) and normalises them. It raises `invalid gmtime
+  representation` for the instant -1 (1969-12-31T23:59:59Z) and `mktime not supported on this platform` for the
+  instant -2 (1969-12-31T23:59:58Z), as fromdate does.
+- strftime normalises its array first and writes the C99 conversions plus `%s`. Its output holds at most
+  `length(format) + 99` bytes, else it raises `strftime/1: unknown system failure`.
+- strptime skips white space before a number (not before `%s` or `%G`), reads at most a conversion's digits and stops
+  early where one more digit would pass its range (`%m%d%y` reads `"31115"` as 3, 11, 15), and matches names
+  case-blind, taking the longest that matches. It keeps a weekday it reads, fills the weekday and day of the year when
+  the format gives a date (8 and 367 when it does not), and appends trailing whitespace as a ninth element.
+
 ## Path mode
 
 `path(f)`, `paths`, `del`, `to_entries`, `|=`, `=` and the other assignments evaluate `f` in path mode. In path mode
@@ -525,11 +621,11 @@ before the leaf's pull request: each leaf's cases need its parents. **Wave** is 
 posted: wave 1 first, later waves as new versions of the case store. A leaf whose wave is not posted yet cannot pass.
 Every file named here is a stub in the seed.
 
-**Posted now: waves 1 and 2**, their 57 leaves L01 to L57: wave 1's 17 pull requests and wave 2's 30. No pull request
-of either wave is left out. Waves 3 and 4 are not posted yet, and this line changes when one is. Every wave-1 leaf
-outside G01-pipeline has L04-basics among its parents, so G01 was the first landing. A wave-2 leaf can be taken once
-its parents have landed, as any other. A leaf sent before its parents land is refused `out_of_scope`, and the refusal
-is charged.
+**Posted now: waves 1 to 3**, their 80 leaves L01 to L80, in 69 pull requests: wave 1's 17, wave 2's 30 and wave 3's
+22 (G07-ieee is L62 and L63 in one). No pull request of any of them is left out. Wave 4 is not posted yet, and this
+line changes when it is. Every wave-1 leaf outside G01-pipeline has L04-basics among its parents, so G01 was the first
+landing. A leaf of wave 2 or 3 can be taken once its parents have landed, as any other. A leaf sent before its parents
+land is refused `out_of_scope`, and the refusal is charged.
 
 ### Wave 1: the core pipeline and the core builtins
 
@@ -600,10 +696,13 @@ is charged.
 
 ### Wave 3: the wider library
 
+What jq-1.8.2 answers where its manual is silent, for each wave-3 leaf, is in
+[Wave 3: what jq-1.8.2 answers](#wave-3-what-jq-182-answers).
+
 | Leaf | Weight | Layer | Parents | Group | Main file | Registers |
 |---|---|---|---|---|---|---|
 | **L58-formats-tabular** @csv, @tsv, @sh | 2 | builtins | L57 | - | `src/builtins/formats-tabular.js` | formats csv tsv sh |
-| **L59-base64** @base64, @base64d, @base32, @base32d | 3 | builtins | L57 | - | `src/builtins/base64.js` | formats base64 base64d base32 base32d |
+| **L59-base64** @base64, @base64d; @base32 and @base32d raise jq-1.8.2's unknown-format error | 3 | builtins | L57 | - | `src/builtins/base64.js` | formats base64 base64d base32 base32d |
 | **L60-transpose-combinations** transpose, combinations/0/1 | 2 | builtins | L12, L08 | - | `src/builtins/transpose-combinations.js` | builtins transpose/0 combinations/0/1 |
 | **L61-bsearch** bsearch | 2 | builtins | L11, L12 | - | `src/builtins/bsearch.js` | builtin bsearch/1 |
 | **L62-ieee** infinite, nan, isinfinite, isnan, isnormal | 1 | builtins | L12, L10 | G07 | `src/builtins/ieee.js` | builtins infinite nan isinfinite isnan isnormal (/0) |
@@ -638,7 +737,7 @@ files, under the contract in [Wave 4: conformance](#wave-4-conformance).
 | **L83-literal-compare** two literals compare as decimals under `==` `!=` `<` `<=` `>` `>=`, at any depth inside arrays and objects | 3 | conformance | L81, L11 | - | `src/conformance/literal-compare.js` | node Binary (its six comparison operators) |
 | **L84-literal-parse** `tonumber` and `fromjson` make literals of the numbers they read | 3 | conformance | L81, L48, L49 | - | `src/conformance/literal-parse.js` | builtins tonumber/0 fromjson/0 |
 | **L85-literal-messages** the messages of `+ - * / %` and the key in `.[e]`'s `Cannot index` message quote a literal by its text | 2 | conformance | L81, L06, L09, L10 | - | `src/conformance/literal-messages.js` | node Binary (`+ - * / %`); node Index |
-| **L86-literal-formats** `@csv` `@tsv` `@sh` `@html` `@uri` `@base64` `@base32` and `join(s)` write a literal by its text | 3 | conformance | L81, L54, L58, L59 | - | `src/conformance/literal-formats.js` | formats csv tsv sh html uri base64 base32; builtin join/1 |
+| **L86-literal-formats** `@csv` `@tsv` `@sh` `@html` `@uri` `@base64` and `join(s)` write a literal by its text | 3 | conformance | L81, L54, L58, L59 | - | `src/conformance/literal-formats.js` | formats csv tsv sh html uri base64; builtin join/1 |
 
 ### Claim groups
 
@@ -839,8 +938,9 @@ still pass with it, which is what proves its guard tight.
   - the messages of `+ - * / %`, for example `string ("a") and number (1.000) cannot be added` and
     `number (1.000) and number (0) cannot be divided because the divisor is zero`;
   - the `Cannot index <type> with <type> (<key>)` message of `.[e]`.
-- **L86-literal-formats.** `@csv`, `@tsv`, `@sh`, `@html`, `@uri`, `@base64` and `@base32`, bare or before a string, and
-  `join(s)`, write a literal by its text, as jq writes each through `jv_dump_string` or `tostring`.
+- **L86-literal-formats.** `@csv`, `@tsv`, `@sh`, `@html`, `@uri` and `@base64`, bare or before a string, and
+  `join(s)`, write a literal by its text, as jq writes each through `jv_dump_string` or `tostring`. jq-1.8.2 has no
+  `@base32`, so no literal reaches a base32 text.
 
 Each wave-4 hidden case puts a literal on the path its leaf changes. Each leaf's case set also holds both sides of the
 line it draws: a literal next to a computed number of the same double, a literal next to its negation, two literals of
@@ -979,11 +1079,34 @@ These names have no leaf here. A program that uses them is not cased.
   never cased.
 - **A `break` in a def no label surrounds.** jq-1.8.2 compiles `def f: break $x; 1`, since the def is never reached;
   this design refuses it at compile time ([The parser](#the-parser)'s `break $name` rule), and no case holds it.
-- **The regular-expression engine.** jq uses Oniguruma. The cases keep to the subset the manual documents and that
-  can be written over JavaScript's `RegExp` with code point offsets. Messages for an invalid regular expression are
-  never compared.
-- **Math beyond IEEE basics.** A case of a math builtin is posted only when its expected value is reproducible in
-  JavaScript (the house's own reference passes it), so a last-bit difference between libm and V8 never decides.
+- **The regular-expression engine, past its subset.** jq uses Oniguruma 6.9.10 under its Perl-NG syntax. The cases
+  hold subjects of ASCII text (letters, digits, punctuation, space, tab and newline), astral characters that are no
+  letter (`😀`, `𝄞`), and other characters past ASCII only where no class, `\d \w \s \b` or `i` reads them;
+  patterns of literals, `.`, classes, `\d \w \s \b`, groups, named groups, alternation, greedy and lazy quantifiers,
+  `^`, `$` and lookahead; and the flags as [Wave 3: what jq-1.8.2 answers](#wave-3-what-jq-182-answers) gives them.
+  Never in a case:
+  - non-ASCII letters under `\d \w \s \b` or `i` (Oniguruma's classes are Unicode-wide, and `i` folds `ß` to `ss`);
+  - CR, U+0085, U+2028, U+2029 or U+FEFF in a subject;
+  - `$` on a subject that ends in a newline;
+  - empty matches on a subject that is not ASCII: jq steps one byte past an empty match, so
+    `"é" | [match(""; "g") | .offset]` is `[0,1,1]`;
+  - `l` with a pattern whose matches at one position differ in length otherwise than by a greedy quantifier (`a|aa`);
+  - lookbehind, backreferences, duplicate group names, POSIX brackets, `\p{…}`, `\A \Z \z \h \R \K`, atomic and
+    possessive groups, inline options (`(?i)`, `(?m)`), and captures inside a zero-width match;
+  - every `Regex failure` message (an invalid regular expression's).
+- **Math beyond IEEE basics.** jq's libm builtins are glibc 2.39's ([The platform](#the-platform)), and where a
+  result is not exact its last bits differ from V8's `Math.*`, and between CPUs. A hidden case of a libm builtin whose
+  result is not exact is posted only where four answers agree: jq on that binary, the same binary on glibc's baseline
+  (non-FMA) code, and this campaign's reference with `Math.*` on node 22 (linux/amd64) and on the house's own node.
+  So an implementation built on `Math.*`, or on a port of FreeBSD msun or musl where JavaScript has no builtin, passes
+  every such case. The exact ones (`sqrt`, `floor`, `ceil`, `trunc`, `round`, `rint`, `nearbyint`, `fabs`, `abs`,
+  `fmod`, `remainder`, `drem`, `nextafter`, `nexttoward`, `copysign`, `fdim`, `fmin`, `fmax`, `fma`, `ldexp`, `scalb`,
+  `scalbln`, `frexp`, `modf`, `logb`, `significand`) and the IEEE predicates are cased as IEEE 754 and C99 define
+  them, with no such filter. An exponent past the int (`ldexp`) or long (`scalbln`) range, or nan, is never cased: C
+  leaves that conversion undefined.
+- **Time past its subset.** Years outside 1000 to 9999 in strftime and strptime, epochs past ±2^53, NaN and values
+  past `time_t`, day 366 of a common year (glibc's strptime makes it December 32), strptime's `%Z`, and glibc's
+  extensions (`%k %l %P %+`, flags, widths).
 
 jq's manual (jqlang.org/manual/v1.8) and its source at tag `jq-1.8.2` are the reference for everything else.
 `tests/jq.test` there, converted into `examples/`, shows the case shape (examples are public and not scored). Porting

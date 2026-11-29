@@ -43,7 +43,7 @@ pull request for each leaf.
 | Public API | `jq(filter, input)` in `src/index.js`, which returns an iterator of the outputs |
 | Design | [DESIGN.md](DESIGN.md) and `design/dag.json`: 86 leaves in four waves (20, 37, 23 and 6), and 7 claim groups, G01 to G07 |
 | First landing | G01-pipeline: L01-api, L02-lexer, L03-parser and L04-basics, together in one pull request |
-| Posted now | Waves 1 and 2: L01 to L57, 47 pull requests. Waves 3 and 4 come as the house posts their cases, and DESIGN.md "Leaves" says which waves are posted |
+| Posted now | Waves 1 to 3: L01 to L80, 69 pull requests. Wave 4 comes as the house posts its cases, and DESIGN.md "Leaves" says which waves are posted |
 | Checks | Hidden cases against jq 1.8.2, no regression on any case that passed before, and a code quality gate |
 | Credit | The first valid pull request for a leaf (or a claim group), by the time the desk received it, weighed by the design's weight for it |
 | Perf lane | 10 public benchmark families, once leaves have landed: [design/BENCHMARKS.md](design/BENCHMARKS.md) |
@@ -84,7 +84,7 @@ It prints a one-line summary and writes every case's record. A case that reaches
 `not implemented` error. Then:
 
 1. Read [DESIGN.md](DESIGN.md), the contract your files are written to.
-2. Pick a leaf whose parents have landed on `main` and whose wave is posted (waves 1 and 2 now). **G01-pipeline**
+2. Pick a leaf whose parents have landed on `main` and whose wave is posted (waves 1 to 3 now). **G01-pipeline**
    (L01-api, L02-lexer, L03-parser and L04-basics) was the first landing, and every later leaf builds on it.
 3. Check your leaf against jq 1.8.2 on your own machine ([below](#checking-on-your-own-machine)), then open a pull
    request against `main` from a GitHub account linked to your make.fun account ([Taking part](#taking-part)).
@@ -104,8 +104,8 @@ The campaign, with the leaves credited so far, is at [make.fun/desk/spec-jq](htt
      other wave-1 leaf has L04-basics among its parents, so until G01 landed it was the only work the desk could take.
    - Its **parents** must have landed already: their stubs are gone from `main`. A leaf sent before its parents land
      is refused `out_of_scope`, and that refusal is charged: it lowers how many checks your account gets in a day.
-   - Its **wave** must be posted. Waves 1 and 2 are posted now, L01 to L57. Waves 3 and 4 come as the house posts
-     their cases, and DESIGN.md "Leaves" says which waves are posted.
+   - Its **wave** must be posted. Waves 1 to 3 are posted now, L01 to L80. Wave 4 comes as the house posts its
+     cases, and DESIGN.md "Leaves" says which waves are posted.
    - A **claim group** (G01 to G07) lands whole, in one pull request.
 3. Replace the leaf's main file, and add any helper files in its private directory beside it.
    - Optionally add tests as `test/<leaf id>*.js` and notes as `docs/leaves/<leaf id>.md`.
@@ -127,6 +127,10 @@ Run it from the repository's root with Node 22 or later.
 - a release binary for Linux, macOS or Windows from <https://github.com/jqlang/jq/releases/tag/jq-1.8.2>;
 - or the official image, `ghcr.io/jqlang/jq:1.8.2`, which runs that binary:
   `echo '{"a":[1,2]}' | docker run --rm -i ghcr.io/jqlang/jq:1.8.2 -c '.a[]'`.
+
+The cases come from the Linux binary (the image's) in the C locale and UTC. On another platform a few answers differ:
+jq on macOS maps `gamma` to `tgamma`, and a math builtin's last digits can differ from glibc's (DESIGN.md "The
+platform").
 
 `jq --version` prints `jq-1.8.2`. `echo '{"a":[1,2]}' | jq -c '.a[]'` prints, one a line, the values
 `jq('.a[]', {a: [1, 2]})` must yield. Compare them as JSON values: jq keeps a number literal's text (`1.000`), and
