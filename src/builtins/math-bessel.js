@@ -1,16 +1,24 @@
-// L69-math-bessel: the builtins j0, j1, y0, y1, jn(n; x) and yn(n; x). Its row is in DESIGN.md "Leaves". The seed's
-// stub: everything it registers throws this leaf's not-implemented JqError; the leaf's pull request replaces it
-// whole.
+// L69-math-bessel: j0, j1, y0, y1, jn(n; x), and yn(n; x).
 
-import { notImplemented } from '../core/errors.js';
+import { typeError } from '../core/messages.js';
 import { defineBuiltin } from '../core/registry.js';
+import { j0, j1, y0, y1 } from './math-bessel/base.js';
+import { jn, yn } from './math-bessel/integer-order.js';
 
-const LEAF = 'L69-math-bessel';
-// A gen-form stub: it raises on its first step, before any argument runs, so no case passes on it vacuously.
-function* stub() {
-  yield notImplemented(LEAF);
+function number(value) {
+  if (typeof value !== 'number') throw typeError(value, 'number required');
+  return value;
 }
 
-for (const name of ['j0', 'j1', 'y0', 'y1']) defineBuiltin({ name, arity: 0, gen: stub });
-defineBuiltin({ name: 'jn', arity: 2, gen: stub });
-defineBuiltin({ name: 'yn', arity: 2, gen: stub });
+function intOrder(value) {
+  const order = Math.trunc(number(value));
+  // The jq reference binary converts the double to a signed C int on x86-64.
+  return order >= -0x80000000 && order <= 0x7fffffff ? order : -0x80000000;
+}
+
+for (const [name, operation] of Object.entries({ j0, j1, y0, y1 })) {
+  defineBuiltin({ name, arity: 0, fn: (input) => operation(number(input)) });
+}
+for (const [name, operation] of Object.entries({ jn, yn })) {
+  defineBuiltin({ name, arity: 2, fn: (_input, order, x) => operation(intOrder(order), number(x)) });
+}
