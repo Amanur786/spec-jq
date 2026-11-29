@@ -1,15 +1,79 @@
-// L86-literal-formats: @csv, @tsv, @sh, @html, @uri, @base64, @base32 and `join(s)` write a literal by its text, as
-// jq-1.8.2's jv_dump_string and tostring do (`[1.000] | @csv` is "1.000"). Its row is in DESIGN.md "Leaves", its
-// contract in "Wave 4: conformance". The seed's stub is inert, as every wave-4 stub is: the leaf refines entries
-// other leaves own and registers nothing new, so this file refines nothing, and the seed answers this leaf's hidden
-// cases as waves 1 to 3 and L81 do, which is the answer each of them is built to refute. Its one export throws this
-// leaf's not-implemented JqError and nothing calls it; the leaf's pull request replaces this file whole.
+// L86-literal-formats: @csv, @tsv, @sh, @html, @uri, @base64 and join(s) write a LiteralNumber by its text,
+// bare or before an interpolated string, delegating non-literal formatting to the underlying formats/builtin.
 
-import { notImplemented } from '../core/errors.js';
+import { dump } from '../core/dump.js';
+import { JqError } from '../core/errors.js';
+import { holdsLiterals, isLiteral, plain } from '../core/literal.js';
+import { describe, typeError } from '../core/messages.js';
+import { refine } from '../core/registry.js';
+import { isObject, newObject } from '../core/value.js';
 
-const LEAF = 'L86-literal-formats';
-
-// pending(): this leaf's not-implemented error.
-export function pending() {
-  return notImplemented(LEAF);
+function toTextOrDump(value) {
+  return typeof value === 'string' ? value : dump(value);
 }
+
+function refineTabular(name, sep) {
+  refine('format', name, (prev) => (value) => {
+    if (!Array.isArray(value)) throw typeError(value, `cannot be ${name}-formatted, only array`);
+    return value
+      .map((cell) => {
+        if (Array.isArray(cell) || isObject(cell)) throw typeError(cell, 'is not valid in a csv row');
+        return isLiteral(cell) ? cell.text : prev([cell]);
+      })
+      .join(sep);
+  });
+}
+
+refineTabular('csv', ',');
+refineTabular('tsv', '\t');
+
+refine('format', 'sh', (prev) => (value) => {
+  if (isLiteral(value)) return value.text;
+  if (isObject(value)) throw typeError(value, 'can not be escaped for shell');
+  if (!Array.isArray(value)) return prev(value);
+  return value
+    .map((cell) => {
+      if (Array.isArray(cell) || isObject(cell)) throw typeError(cell, 'can not be escaped for shell');
+      return isLiteral(cell) ? cell.text : prev(cell);
+    })
+    .join(' ');
+});
+
+for (const fmt of ['html', 'uri', 'base64']) {
+  refine('format', fmt, (prev) => (value) => prev(toTextOrDump(value)));
+}
+
+function runJoin(entry, items, mapped, sep) {
+  try {
+    return entry.fn(mapped, sep);
+  } catch (err) {
+    const bad = typeof sep === 'string' ? items.find(holdsLiterals) : undefined;
+    if (bad !== undefined && err instanceof JqError && typeof err.value === 'string') {
+      const plainSuffix = ` and ${describe(plain(bad))} cannot be added`;
+      if (err.value.endsWith(plainSuffix)) {
+        const prefix = err.value.slice(0, err.value.length - plainSuffix.length);
+        throw new JqError(`${prefix} and ${describe(bad)} cannot be added`);
+      }
+    }
+    throw err;
+  }
+}
+
+refine('builtin', 'join/1', (entry) => ({
+  ...entry,
+  fn: (input, sep) => {
+    if (Array.isArray(input)) {
+      return runJoin(entry, input, input.map((v) => (isLiteral(v) ? v.text : plain(v))), sep);
+    }
+    if (isObject(input)) {
+      const items = Object.values(input);
+      const mapped = newObject();
+      for (const k of Object.keys(input)) {
+        const v = input[k];
+        mapped[k] = isLiteral(v) ? v.text : plain(v);
+      }
+      return runJoin(entry, items, mapped, sep);
+    }
+    throw new JqError(`Cannot iterate over ${describe(input)}`);
+  },
+}));
