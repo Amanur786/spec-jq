@@ -46,7 +46,7 @@ export function subtract(a, b) {
 /** negate(a): jq's `-a`. */
 export function negate(a) {
   if (typeof a !== 'number') throw typeError(a, 'cannot be negated');
-  return a === 0 ? 0 : -a;
+  return -a;
 }
 
 function* evaluateNegate(node, input, env) {
