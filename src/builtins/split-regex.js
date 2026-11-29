@@ -1,16 +1,52 @@
-// L72-split-regex: the builtins split(re; flags), splits(re) and splits(re; flags). Its row is in DESIGN.md "Leaves".
-// The seed's stub: everything it registers throws this leaf's not-implemented JqError; the leaf's pull request
-// replaces it whole.
+// L72-split-regex: split(re; flags), splits(re), and splits(re; flags).
 
-import { notImplemented } from '../core/errors.js';
+import { Env } from '../core/env.js';
+import { evaluate } from '../core/eval.js';
 import { defineBuiltin } from '../core/registry.js';
+import { add } from '../eval/additive.js';
 
-const LEAF = 'L72-split-regex';
-// A gen-form stub: it raises on its first step, before any argument runs, so no case passes on it vacuously.
-function* stub() {
-  yield notImplemented(LEAF);
+function invokeMatch(input, re, flags) {
+  return evaluate(
+    { kind: 'Call', name: 'match', args: [{ kind: 'Literal', value: re }, { kind: 'Literal', value: flags }] },
+    input,
+    Env.empty(),
+  );
 }
 
-defineBuiltin({ name: 'split', arity: 2, gen: stub });
-defineBuiltin({ name: 'splits', arity: 1, gen: stub });
-defineBuiltin({ name: 'splits', arity: 2, gen: stub });
+function* splitPieces(input, re, fl) {
+  const globalFlags = add(fl, 'g');
+  const found = [...invokeMatch(input, re, globalFlags)];
+  const chars = Array.from(input);
+  let cursor = 0;
+  for (const m of found) {
+    yield chars.slice(cursor, m.offset).join('');
+    cursor = m.offset + m.length;
+  }
+  yield chars.slice(cursor).join('');
+}
+
+function* splitsOne(input, [reArg]) {
+  for (const re of evaluate(reArg.node, input, reArg.env)) {
+    yield* splitPieces(input, re, null);
+  }
+}
+
+function* splitsTwo(input, [reArg, flArg]) {
+  for (const re of evaluate(reArg.node, input, reArg.env)) {
+    for (const fl of evaluate(flArg.node, input, flArg.env)) {
+      yield* splitPieces(input, re, fl);
+    }
+  }
+}
+
+function* splitTwo(input, [reArg, flArg]) {
+  for (const re of evaluate(reArg.node, input, reArg.env)) {
+    for (const fl of evaluate(flArg.node, input, flArg.env)) {
+      yield [...splitPieces(input, re, fl)];
+    }
+  }
+}
+
+defineBuiltin({ name: 'split', arity: 2, gen: splitTwo });
+defineBuiltin({ name: 'splits', arity: 1, gen: splitsOne });
+defineBuiltin({ name: 'splits', arity: 2, gen: splitsTwo });
