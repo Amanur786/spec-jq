@@ -607,6 +607,11 @@ signatures.
 - `add`, `subtract`, `negate` (L09-additive);
 - `multiply`, `divide`, `modulo` (L10-multiplicative);
 - `compare(a, b)` and `equals(a, b)` (L11-compare);
+- `parseJson(text, number)` (L49-fromjson): jq's JSON parser over `text`, the value or a thrown JqError with L49's
+  message. `number(t)` is called with each numeric token's text `t` and gives the value to use for it, or undefined
+  when `t` is no number, which the parser raises as L49 does (`Invalid numeric literal`); left out, it is L49's own
+  reader, a double. L84-literal-parse hands it a reader that gives a token spelling a decimal its literal
+  (`literalOf(parseDecimal(t))`) and any other token (`nan`, `Infinity`) L49's own value;
 - `getPath(value, path)` and `pathsOf(node, value, env)` (L26-paths);
 - `setPath(value, path, x)` and `deletePaths(value, paths)` (L28-setpath-del);
 - `matches(input, regex, flags, testOnly)` (L70-regex);
@@ -621,11 +626,12 @@ before the leaf's pull request: each leaf's cases need its parents. **Wave** is 
 posted: wave 1 first, later waves as new versions of the case store. A leaf whose wave is not posted yet cannot pass.
 Every file named here is a stub in the seed.
 
-**Posted now: waves 1 to 3**, their 80 leaves L01 to L80, in 69 pull requests: wave 1's 17, wave 2's 30 and wave 3's
-22 (G07-ieee is L62 and L63 in one). No pull request of any of them is left out. Wave 4 is not posted yet, and this
-line changes when it is. Every wave-1 leaf outside G01-pipeline has L04-basics among its parents, so G01 was the first
-landing. A leaf of wave 2 or 3 can be taken once its parents have landed, as any other. A leaf sent before its parents
-land is refused `out_of_scope`, and the refusal is charged.
+**Posted now: waves 1 to 4**, all 86 leaves L01 to L86, in 75 pull requests: wave 1's 17, wave 2's 30, wave 3's 22
+(G07-ieee is L62 and L63 in one) and wave 4's 6. No pull request of any of them is left out, so every leaf of the design
+is posted, and a later version of the case store adds only pool cases. Every wave-1 leaf outside G01-pipeline has
+L04-basics among its parents, so G01 was the first landing. A leaf of wave 2, 3 or 4 can be taken once its parents have
+landed, as any other; L81-literal-text is a parent of every other wave-4 leaf. A leaf sent before its parents land is
+refused `out_of_scope`, and the refusal is charged.
 
 ### Wave 1: the core pipeline and the core builtins
 
@@ -684,7 +690,7 @@ land is refused `out_of_scope`, and the refusal is charged.
 | **L46-indices** indices | 2 | builtins | L12, L06 | G05 | `src/builtins/indices.js` | builtin indices/1 |
 | **L47-index-rindex** index, rindex | 1 | builtins | L12, L06 | G05 | `src/builtins/index-rindex.js` | builtins index/1 rindex/1 |
 | **L48-convert** tostring, tojson, tonumber, toboolean | 3 | builtins | L12, L08 | - | `src/builtins/convert.js` | builtins tostring/0 tojson/0 tonumber/0 toboolean/0 |
-| **L49-fromjson** fromjson, jq's JSON parser and its messages | 3 | builtins | L12, L15 | - | `src/builtins/fromjson.js` | builtin fromjson/0 |
+| **L49-fromjson** fromjson, jq's JSON parser and its messages | 3 | builtins | L12, L15 | - | `src/builtins/fromjson.js` | builtin fromjson/0; exports `parseJson` |
 | **L50-affixes** startswith, endswith, ltrimstr, rtrimstr, trimstr | 2 | builtins | L12, L15 | - | `src/builtins/affixes.js` | builtins startswith/1 endswith/1 ltrimstr/1 rtrimstr/1 trimstr/1 |
 | **L51-trim** trim, ltrim, rtrim | 2 | builtins | L12, L15 | - | `src/builtins/trim.js` | builtins trim/0 ltrim/0 rtrim/0 |
 | **L52-explode-implode** explode, implode | 2 | builtins | L12, L15 | G06 | `src/builtins/explode-implode.js` | builtins explode/0 implode/0 |
@@ -785,19 +791,29 @@ of `tests/jq.test`.
 
 - **What a literal is.** Every number literal of the program and every number of the input is one. `jq()` receives a
   JSON value, not text, so each number of the input is the literal `JSON.stringify` writes for it, with `-0` for a
-  negative zero. An input `1e21` is the literal `1e+21`, and an input `0.00001` is the literal `0.00001`.
-- **Its decimal.** A literal is the decimal as written, every digit kept: the coefficient's digits with leading zeros
-  dropped and trailing zeros kept, and an exponent. So `1.000` is 1000 × 10^-3, `1e3` is 1 × 10^3 and `100e-2` is
-  100 × 10^-2.
+  negative zero. An input `1e21` is the literal `1e+21`, and an input `0.00001` is the literal `0.00001`. `-0` written
+  in the filter is the literal `0` (`-0 | tostring` is `"0"`), while `tonumber` and `fromjson` keep a negative zero's
+  text (`"-0.0" | tonumber | tojson` is `"-0.0"`, and `"-0e5"` gives `"-0E+5"`).
+- **Its decimal.** A literal is the decimal its text spells: the coefficient's digits with leading zeros dropped and
+  trailing zeros kept, and an exponent. So `1.000` is 1000 × 10^-3, `1e3` is 1 × 10^3, `100e-2` is 100 × 10^-2, `.5`
+  is 5 × 10^-1, `00012` is 12 and `1.` is 1.
 - **Its double.** This is what arithmetic and every builtin that computes sees: the decimal rounded to 17 significant
-  digits (half to even), then to the nearest double (`jvp_literal_number_to_double`).
+  digits (half to even), then to the nearest double (`jvp_literal_number_to_double`). The rounding to 17 digits is in
+  decNumber's DECIMAL64 range: an adjusted exponent past 384 gives an infinity, one under -383 a zero. A literal whose
+  adjusted exponent passes ±999999999 is jq's text-less Infinity (written as the largest double) or a clamped zero;
+  `tonumber` and `fromjson` make the text-less Infinity of `inf`, `Infinity` and their spellings, and a NaN of `nan`,
+  never a literal. No hidden case holds one.
 - **Its text.** This is what `jq -c`, `tojson`, `tostring`, interpolation, the formats and the error messages write. It
   is decNumber's to-scientific-string of the decimal (`jv_number_get_literal`). Take the coefficient's digits c, the
   exponent e, and the adjusted exponent a = e + (the number of digits of c) - 1.
   - When e <= 0 and a >= -6, the text is plain: `1.000`, `100`, `0.000001`, `123456789012345678901234567890`.
   - Otherwise it is `d.dddE+n` or `d.dddE-n`: `1e3` is `1E+3`, `12e1` is `1.2E+2`, `0.0000001` is `1E-7`, `1e1000` is
     `1E+1000`, and an input `1e21` is `1E+21`.
+  - A zero's scientific form is `0E+n` or `0E-n` (`0e3` is `0E+3`, `0e-7` is `0E-7`).
+  - Two spellings of one value keep their own texts: `1e15` is `1E+15`, while `1000000000000000` stays as written.
   - A negative literal starts with `-`, so an input -0 is `-0`.
+  - An error message quotes the literal's text as jq's 30-byte buffer does: a text of 30 or more characters is cut to
+    its first 26 and `...` (`number (12345678901234567890123456...)`).
 
   Any other number is written as `formatNumber` writes it, as before.
 - **What keeps a literal.** Passing the value on unchanged keeps it, however far: into and out of arrays, objects,
@@ -808,11 +824,18 @@ of `tests/jq.test`.
   - `abs` is `if . < 0 then -. else . end` (src/builtin.jq);
   - `tonumber` and `fromjson` make literals of the text they read.
 - **What drops it.** Arithmetic (`+ - * / %`) and every builtin that computes a number drop it. Their result is a
-  double, written as `formatNumber` writes it: `1.000 + 0` is `1`, and `13911860366432393 - 10` is
-  `13911860366432382`.
+  double, written as `formatNumber` writes it (so a sum of 1e16 is `1e+16`, of 0.00001 `1e-05`): `1.000 + 0` is `1`,
+  and `13911860366432393 - 10` is `13911860366432382`. jq differs in three places, which no hidden case looks at:
+  `null + x` is x itself, a literal kept; array `+` and `-` and object `+` and `*` relay their members, literals kept
+  (`[1.000] + [2] | tojson` is `"[1.000,2]"`); and jq folds an operator over two constants at compile time, so
+  `1.000 + 0` and `100000000000000000001 + 1` (`1e+20`) are doubles there as here. In wave 4 every operator's result
+  is a double, `null + x` and the container operators' too, and no implementation may fold constants through one.
 - **Comparison.** Two literals compare as decimals (`decNumberCompare`). So `1.000 == 1` is true,
   `13911860366432393 == 13911860366432392` is false, and `1e1000 < 1e1001` is true. A literal and any other number
-  compare as doubles. Arrays and objects compare member by member under the same rule.
+  compare as doubles. Arrays and objects compare member by member under the same rule. So do jq's builtins that
+  compare: sort, sort_by, unique, unique_by, group_by, min, max, min_by, max_by, contains, inside, index, rindex,
+  indices, bsearch, IN and array `-` order and match two literals as decimals. Wave 4 leaves them on doubles, and no
+  hidden case passes two literals of one double through any of them.
 
 ### The representation
 
@@ -845,7 +868,9 @@ Once literals are on, core keeps them away from every evaluator except the ones 
 - `evaluatePaths`, and destructuring by any pattern but `$name`, see and give plain values. Path mode never carries a
   literal.
 - `argCombos` and `Binary` evaluate their nodes through `evaluate`, so a builtin's arguments and an operator's operands
-  are plain.
+  are plain, unless L83 or L85 carries them. L83 and L85, which must see a literal operand, each name `Binary` an input
+  carrier (`carryInput('Binary')`) and evaluate the node they wrap with `left` and `right` replaced by `carried(left)`
+  and `carried(right)`; each hands an operator it leaves alone the operands plain.
 
 So code of waves 1 to 3 sees a literal in three places only: as the input of an input carrier, as the output of a
 `Carry` child, and as the value of a `$name` bound to one, which L05's `Var` evaluator passes on. A wave-4 leaf chooses
@@ -877,7 +902,10 @@ alone before they turn it into text:
 
 - `.`, `|`, `,` and parentheses;
 - `E as $name | Q` and `$name`, for the `$name` pattern only;
-- `.name`, `."name"`, `.[e]` and their `?` forms: the element comes out as it is, while the key `e` is evaluated plain;
+- `.name`, `."name"`, `.[e]` and their `?` forms: the element comes out as it is, while the key `e` is evaluated plain,
+  when the key is a string or a number. For any other key (an array, whose indices L46's code finds by comparing
+  elements, or a slice object) the target is plain: the code of waves 1 to 3 that answers it compares and copies
+  elements, and would meet a raw literal;
 - `.[]` and `.[]?`, for each element;
 - `[...]`, and the values of `{...}`;
 - `if`: its branches (the condition is evaluated plain);
@@ -891,7 +919,12 @@ alone before they turn it into text:
   text.
 
 Every message one of these constructs raises about a value it carries quotes the literal's text: `1.000 | .[]` raises
-`Cannot iterate over number (1.000)`.
+`Cannot iterate over number (1.000)`. A message raised by code behind the plain shim (every builtin and format not
+named above, and an operator L85 does not refine) quotes the double, where jq quotes the text: `1.000 | fromjson`
+raises `number (1) only strings can be parsed` (jq: `number (1.000)`), and so do `tonumber` of a value that is no
+string, unary minus of an array or object holding a literal (L09's `cannot be negated`), `join` of a member that is an
+array or object holding one (L09's `cannot be added`), and every message of `map`, `floor`, `test` and the rest. No
+hidden case looks at one.
 
 Everything else sees and makes plain doubles:
 
@@ -907,9 +940,11 @@ program. The later wave-4 leaves widen the list, each by the names in its row.
 
 L81 holds all of this as follows:
 
-- In a refinement of the `prefix number` syntax it reads the token's `text`, and it makes each `Literal` node with text
-  a `LiteralNumber`, the same one each time the node runs. The landed lexer is bound to give that `text`: core checks
-  it on every number token since wave 1 ("Tokens").
+- In a refinement of the `prefix number` syntax it reads the token's `text`. It keeps each `Literal` node's `value` its
+  double (L08's and L24's constant folders read it at parse time) and gives the node a `literal` field, its
+  `LiteralNumber`, made once; its refinement of node `Literal` yields `literal` when the node has one. It wraps the
+  `prefix number` entry and calls it first, so core's check of the token's `text` stays. The landed lexer is bound to
+  give that `text`: core checks it on every number token since wave 1 ("Tokens").
 - It calls `enableLiterals` with the importer of input numbers described above.
 - It names its carriers' kinds with `carryInput` and wraps the child fields they carry in `carried(child)`.
 - It marks the arrays and objects that `[...]` and `{...}` build (`noteContainer`).
@@ -927,17 +962,25 @@ still pass with it, which is what proves its guard tight.
   literal. So `-0` is `0`: this is the `-0` quirk, where `-0 | tostring` is `"0"` while an input -0 stays `"-0"`.
   Likewise `-1.50 | tojson` is `"-1.50"`, `-0 | atan2(.; -1)` is pi, and `-.` on an input 0 is `0`. `-(0 + 0)` is still
   `-0`, because a sum is no literal. It names `Negate` an input carrier and evaluates its operand as
-  `carried(operand)`. For a value that is no literal it calls L09's `negate`.
+  `carried(operand)`. For a value that is no literal it calls L09's `negate`, which is jq's `-a` on the double:
+  `-(0 + 0)` is -0, so `-(0 + 0) | tostring` is `"-0"` and `-(0 + 0) | atan2(.; -1)` is -pi.
 - **L83-literal-compare.** `==`, `!=`, `<`, `<=`, `>` and `>=` compare two literals as decimals, at any depth inside
-  arrays and objects. Any other pair compares as before. `sort`, `unique`, `group_by`, `min`, `max`, `contains` and the
-  other builtins that compare keep comparing doubles in wave 4.
+  arrays and objects. Any other pair compares as before. It names `Binary` an input carrier and evaluates the six
+  comparisons over `carried(left)` and `carried(right)` ("The guard", above).
+  `sort`, `unique`, `group_by`, `min`, `max`, `contains` and the other builtins that compare keep comparing doubles in
+  wave 4, and no case looks at two literals of one double there.
 - **L84-literal-parse.** `tonumber` of a string and `fromjson` make literals of the numbers they read:
   `"1.000" | tonumber | tojson` is `"1.000"`, and `"[1e3]" | fromjson | tojson` is `"[1E+3]"`. `tonumber` of a literal
-  gives it back as it is. What either accepts, and the messages either raises, stay L48's and L49's.
+  gives it back as it is. `fromjson` reads jq's own number spellings inside JSON (`"[00012, +1, .5, 1.]"` is
+  `[12,1,0.5,1]`), and whitespace around a number, where `tonumber` refuses `" 1"`. What either accepts, and the
+  messages either raises, stay L48's and L49's; `fromjson` reads through L49's `parseJson` ("Shared exports").
 - **L85-literal-messages.** These messages quote a literal operand or key by its text:
   - the messages of `+ - * / %`, for example `string ("a") and number (1.000) cannot be added` and
     `number (1.000) and number (0) cannot be divided because the divisor is zero`;
   - the `Cannot index <type> with <type> (<key>)` message of `.[e]`.
+
+  It names `Binary` an input carrier, as L83 does, and does the arithmetic on plain values: a literal operand shows
+  only in the message.
 - **L86-literal-formats.** `@csv`, `@tsv`, `@sh`, `@html`, `@uri` and `@base64`, bare or before a string, and
   `join(s)`, write a literal by its text, as jq writes each through `jv_dump_string` or `tostring`. jq-1.8.2 has no
   `@base32`, so no literal reaches a base32 text.
@@ -1066,6 +1109,8 @@ These names have no leaf here. A program that uses them is not cased.
   L82-literal-negation is where the cases look.
 - **Literals beyond L81's carriers.** Wave 4 keeps a literal only through the constructs its leaves name. Elsewhere it
   becomes its double, where jq would keep it (`[1.000] | map(.) | tojson` is `"[1.000]"` in jq), and no case looks.
+  A message raised by code behind L81's plain shim quotes the double there, where jq quotes the text (`1.000 |
+  fromjson` raises `number (1) only strings can be parsed`), and no case looks at one either.
 - **The key order of integer-like keys** (see [Values](#values)).
 - **Strings and numbers compared by identity in path mode** (`identical` compares strings by content and numbers by
   their double; jq compares a string, and a number literal, by reference). In jq-1.8.2 a number is never identical to
