@@ -1,14 +1,19 @@
-// L61-bsearch: the builtin bsearch(x), the insertion point written as -1 - i. Its row is in DESIGN.md "Leaves". The
-// seed's stub: everything it registers throws this leaf's not-implemented JqError; the leaf's pull request replaces
-// it whole.
-
-import { notImplemented } from '../core/errors.js';
+import { typeError } from '../core/messages.js';
 import { defineBuiltin } from '../core/registry.js';
+import { compare } from '../eval/compare.js';
 
-const LEAF = 'L61-bsearch';
-// A gen-form stub: it raises on its first step, before any argument runs, so no case passes on it vacuously.
-function* stub() {
-  yield notImplemented(LEAF);
+function bsearch(input, target) {
+  if (!Array.isArray(input)) throw typeError(input, 'cannot be searched from');
+  let start = 0;
+  let end = input.length;
+  while (start < end) {
+    const mid = start + Math.floor((end - start) / 2);
+    const order = compare(target, input[mid]);
+    if (order === 0) return mid;
+    if (order < 0) end = mid;
+    else start = mid + 1;
+  }
+  return -1 - start;
 }
 
-defineBuiltin({ name: 'bsearch', arity: 1, gen: stub });
+defineBuiltin({ name: 'bsearch', arity: 1, fn: bsearch });
