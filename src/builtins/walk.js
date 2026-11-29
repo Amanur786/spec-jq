@@ -1,14 +1,35 @@
-// L56-walk: the builtin walk(f), bottom-up, objects as map_values treats them. Its row is in DESIGN.md "Leaves". The
-// seed's stub: everything it registers throws this leaf's not-implemented JqError; the leaf's pull request replaces
-// it whole.
+// L56-walk: walk(f), bottom-up over arrays and objects.
 
-import { notImplemented } from '../core/errors.js';
+import { evaluate } from '../core/eval.js';
 import { defineBuiltin } from '../core/registry.js';
+import { isObject, newObject } from '../core/value.js';
 
-const LEAF = 'L56-walk';
-// A gen-form stub: it raises on its first step, before any argument runs, so no case passes on it vacuously.
-function* stub() {
-  yield notImplemented(LEAF);
+function* walkValue(value, arg) {
+  if (Array.isArray(value)) {
+    const mapped = [];
+    for (const elem of value) {
+      for (const out of walkValue(elem, arg)) mapped.push(out);
+    }
+    yield* evaluate(arg.node, mapped, arg.env);
+    return;
+  }
+  if (isObject(value)) {
+    const obj = newObject();
+    for (const key of Object.keys(value)) {
+      const iter = walkValue(value[key], arg)[Symbol.iterator]();
+      const step = iter.next();
+      if (!step.done) obj[key] = step.value;
+    }
+    yield* evaluate(arg.node, obj, arg.env);
+    return;
+  }
+  yield* evaluate(arg.node, value, arg.env);
 }
 
-defineBuiltin({ name: 'walk', arity: 1, gen: stub });
+defineBuiltin({
+  name: 'walk',
+  arity: 1,
+  *gen(input, args) {
+    yield* walkValue(input, args[0]);
+  },
+});
