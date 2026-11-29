@@ -1,12 +1,19 @@
-// L30-assign: plain assignment `a = b`, one whole new value for each output of b. Its row is in DESIGN.md "Leaves".
-// The seed's stub: everything it registers throws this leaf's not-implemented JqError; the leaf's pull request
-// replaces it whole.
+// L30-assign: plain assignment `a = b`, one whole new value for each output of `b`.
 
-import { notImplemented } from '../core/errors.js';
+import { evaluate } from '../core/eval.js';
 import { defineNode, defineSyntax } from '../core/registry.js';
+import { pathsOf } from './paths.js';
+import { setPath } from './setpath.js';
 
-const LEAF = 'L30-assign';
-const stub = () => notImplemented(LEAF);
+function* evaluateAssign(node, input, env) {
+  for (const value of evaluate(node.right, input, env)) {
+    let acc = input;
+    for (const path of pathsOf(node.left, input, env)) {
+      acc = setPath(acc, path, value);
+    }
+    yield acc;
+  }
+}
 
-defineSyntax('infix', '=', stub);
-defineNode('Assign', stub);
+defineSyntax('infix', '=', (p, left, token) => ({ kind: 'Assign', left, right: p.parseRight(token) }));
+defineNode('Assign', evaluateAssign);
